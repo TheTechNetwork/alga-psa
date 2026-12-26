@@ -153,6 +153,14 @@
     "moment": ">=2.31.0",
     "@grpc/grpc-js": ">=1.14.5",
     "proxy-addr": ">=2.0.8",
-    "source-map-js": ">=1.2.2"
+    "source-map-js": ">=1.2.2",
+    "color": "npm:@unabandoned/color@^5.2.0",
+    "color-convert": "npm:@unabandoned/color-convert@^3.3.0",
+    "color-string": "npm:@unabandoned/color-string@^2.3.0",
+    "events": "npm:@unabandoned/events@^3.3.8",
+    "readable-stream": "npm:@unabandoned/readable-stream@^4.9.0",
+    "send": "npm:@unabandoned/send@^2.1.0",
+    "serve-static": "npm:@unabandoned/serve-static@^4.0.0",
+    "string_decoder": "npm:@unabandoned/string_decoder@^1.4.4"
   }
 }
