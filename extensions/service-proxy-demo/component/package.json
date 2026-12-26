@@ -22,6 +22,7 @@
   "overrides": {
     "esbuild": ">=0.28.1",
     "brace-expansion@2": ">=2.1.4 <3",
-    "color-convert": "npm:@unabandoned/color-convert@^3.3.0"
+    "color-convert": "npm:@unabandoned/color-convert@^3.3.0",
+    "debug": "npm:@unabandoned/debug@^5.0.0"
   }
 }

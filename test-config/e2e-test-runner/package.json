@@ -48,6 +48,8 @@
     "path-to-regexp@0.1": "0.1.13",
     "brace-expansion": ">=1.1.13",
     "axios": "$axios",
-    "nodemailer": "$nodemailer"
+    "nodemailer": "$nodemailer",
+    "debug": "npm:@unabandoned/debug@^5.0.0",
+    "mime-types": "npm:@unabandoned/mime-types@^4.0.0"
   }
 }
