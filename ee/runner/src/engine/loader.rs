@@ -23,10 +23,7 @@ use wasmtime::{
     Config, Engine, InstanceAllocationStrategy, PoolingAllocationConfig, ResourceLimiter, Store,
 };
 use wasmtime_wasi::{WasiCtx, WasiCtxBuilder, WasiCtxView, WasiView};
-use wasmtime_wasi_http::{
-    p2::{WasiHttpCtxView, WasiHttpView},
-    WasiHttpCtx,
-};
+use wasmtime_wasi_http::{WasiHttpCtx, WasiHttpCtxView, WasiHttpView};
 use zstd::stream::read::Decoder as ZstdDecoder;
 
 use super::component;
@@ -144,9 +141,8 @@ impl ModuleLoader {
         );
 
         let mut cfg = Config::default();
-        // Enable async + epoch interruption for cooperative timeslicing
-        cfg.async_support(true)
-            .epoch_interruption(true)
+        // Enable epoch interruption for cooperative timeslicing (async is always on)
+        cfg.epoch_interruption(true)
             // Fuel is optional; disabled by default for lower overhead
             .consume_fuel(false)
             .cranelift_debug_verifier(false)
