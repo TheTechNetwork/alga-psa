@@ -40,6 +40,8 @@
     "postcss": ">=8.5.23",
     "@vitest/mocker": ">=4.1.11 <5",
     "qs": ">=6.16.0",
-    "vitest": "$vitest"
+    "vitest": "$vitest",
+    "send": "npm:@unabandoned/send@^2.1.0",
+    "serve-static": "npm:@unabandoned/serve-static@^4.0.0"
   }
 }
