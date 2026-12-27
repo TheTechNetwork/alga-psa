@@ -19,5 +19,8 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": ""
+  "description": "",
+  "overrides": {
+    "debug": "npm:@unabandoned/debug@^5.0.0"
+  }
 }

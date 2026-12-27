@@ -9,6 +9,8 @@
   },
   "overrides": {
     "ip-address": ">=10.3.1",
-    "js-yaml": "^4.3.2"
+    "js-yaml": "^4.3.2",
+    "debug": "npm:@unabandoned/debug@^5.0.0",
+    "mime-types": "npm:@unabandoned/mime-types@^4.0.0"
   }
 }

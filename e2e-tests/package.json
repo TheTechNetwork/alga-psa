@@ -26,6 +26,7 @@
   "overrides": {
     "nodemailer": "$nodemailer",
     "deepmerge-ts": ">=8.0.0",
-    "mailparser": "$mailparser"
+    "mailparser": "$mailparser",
+    "debug": "npm:@unabandoned/debug@^5.0.0"
   }
 }
