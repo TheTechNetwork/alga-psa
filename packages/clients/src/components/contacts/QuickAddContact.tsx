@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { ErrorBoundary } from 'react-error-boundary';
+import { ErrorBoundary, type FallbackProps } from 'react-error-boundary';
 import { X } from 'lucide-react';
 import { Dialog, DialogContent } from '@alga-psa/ui/components/Dialog';
 import { Button } from '@alga-psa/ui/components/Button';
@@ -65,7 +65,7 @@ interface QuickAddContactProps {
   initialPhoneNumber?: string | null;
 }
 
-function ErrorFallback({ error, resetErrorBoundary }: { error: Error; resetErrorBoundary: () => void }) {
+function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
   const { t } = useTranslation('msp/contacts');
 
   return (
@@ -76,7 +76,7 @@ function ErrorFallback({ error, resetErrorBoundary }: { error: Error; resetError
             defaultValue: 'Something went wrong:'
           })}
         </h2>
-        <pre className="mt-2 text-sm">{error.message}</pre>
+        <pre className="mt-2 text-sm">{error instanceof Error ? error.message : String(error)}</pre>
         <Button
           id='try-again-button'
           onClick={resetErrorBoundary}

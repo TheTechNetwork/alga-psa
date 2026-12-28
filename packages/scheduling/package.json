@@ -130,7 +130,7 @@
     "@alga-psa/ui": "*",
     "@alga-psa/workflow-streams": "*",
     "@alga-psa/workflows": "*",
-    "rrule": "^2.7.2",
+    "rrule": "^2.8.1",
     "zod": "^4.6.7"
   },
   "peerDependencies": {
@@ -138,7 +138,7 @@
     "react-dom": "^18.0.0 || ^19.0.0"
   },
   "devDependencies": {
-    "typescript": "^5.3.0",
-    "tsup": "^8.0.0"
+    "typescript": "^6.0.3",
+    "tsup": "^9.0.0"
   }
 }

@@ -169,7 +169,7 @@ const denied = async (work: Promise<unknown>) => {
 };
 const listed = async (w: World, who: Session) => (await listCoManagedCustomerTickets(db, who)).rows.map(row => row.resource.id);
 
-describe.sequential('L2 access matrix against real rows', () => {
+describe('L2 access matrix against real rows', () => {
   it('(a) MT and MV list and read a shared-board ticket; MX gets nothing and a direct fetch is opaque', async () => {
     const w = await world();
     for (const who of [w.MT, w.MV]) {
@@ -203,7 +203,7 @@ describe.sequential('L2 access matrix against real rows', () => {
   });
 });
 
-describe.sequential('Customer Tickets keyset paging against real rows', () => {
+describe('Customer Tickets keyset paging against real rows', () => {
   it('pages by opaque cursor with bounded queries, ties across page boundaries, and per-row filtering', async () => {
     const w = await world();
     const status = await w.customer.table('statuses').where('item_type', 'ticket').first();
@@ -257,7 +257,7 @@ describe.sequential('Customer Tickets keyset paging against real rows', () => {
   });
 });
 
-describe.sequential('sponsor administration: read vs manage', () => {
+describe('sponsor administration: read vs manage', () => {
   it('lists the live sponsored relationship for read or manage, independent of delegated grants; policy reads need read, writes need manage', async () => {
     const w = await world();
     const reader = await w.session(w.sponsorTenant, (await (async () => {
@@ -288,7 +288,7 @@ describe.sequential('sponsor administration: read vs manage', () => {
   });
 });
 
-describe.sequential('(b) revocation takes effect on the next request', () => {
+describe('(b) revocation takes effect on the next request', () => {
   const readable = async (w: World, who: Session) => {
     expect(await listed(w, who)).toEqual([w.ticketId]);
     await getCoManagedSharedWorkSummary(db, who, w.resource);
@@ -331,7 +331,7 @@ describe.sequential('(b) revocation takes effect on the next request', () => {
   });
 });
 
-describe.sequential('(c) delegated administration round trip', () => {
+describe('(c) delegated administration round trip', () => {
   it('customer grants, technician executes, receipt is immutable, viewer is refused, revocation ends it', async () => {
     const w = await world();
     const grantId = randomUUID();
@@ -372,7 +372,7 @@ describe.sequential('(c) delegated administration round trip', () => {
   });
 });
 
-describe.sequential('(d) the psa budget', () => {
+describe('(d) the psa budget', () => {
   const COMANAGED_TABLE = /\b(co_management_\w+|co_managed_\w+|collaboration_actor_references)\b/i;
 
   it('a psa tenant with the capability off loads a ticket and its comments without touching any co-managed table', async () => {
@@ -436,7 +436,7 @@ describe.sequential('(d) the psa budget', () => {
 
 // The real capability gate (entitlement + participation + product code), real actions, real rows. Only the
 // session lookup is a seam.
-describe.sequential('policy actions gate by relationship side', () => {
+describe('policy actions gate by relationship side', () => {
   const COMANAGED_TABLE = /\b(co_management_\w+|co_managed_\w+|collaboration_actor_references)\b/i;
   const asUser = async (tenant: string, userId: string) => {
     const user = await tenantDb(db, tenant).table('users').where({ user_id: userId }).first();

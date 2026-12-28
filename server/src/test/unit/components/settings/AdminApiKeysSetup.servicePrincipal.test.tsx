@@ -33,7 +33,7 @@ vi.mock('@alga-psa/ui/lib/errorHandling', () => ({
   isActionMessageError: () => false,
   isActionPermissionError: () => false,
 }));
-vi.mock('lucide-react', () => ({ Search: () => null, RotateCcw: () => null }));
+vi.mock('lucide-react', () => ({ Search: () => null, RotateCcw: () => null, X: () => null }));
 vi.mock('@alga-psa/ui/components/Button', () => ({
   Button: ({ children, ...props }: any) => <button {...props}>{children}</button>,
 }));

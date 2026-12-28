@@ -236,7 +236,7 @@ test('CLI reads candidate artifacts, fails on missing JSON, and rejects a dirty 
     teamsDirectory, teamsReport, teamsEvidence, callbackDirectory, callbackReport, callbackRunner } = await cliFixture(t);
   { const result = run(); assert.equal(result.status, 'passed', result.failures.join('\n')); }
   const containerReport = { ...callbackReport, sourceRevisionOrigin: 'environment', sourceRevisionAfter: null };
-  const containerRunner = { ...callbackRunner, runtimeBinding: { runtimeImage: 'node:22-bookworm-slim',
+  const containerRunner = { ...callbackRunner, runtimeBinding: { runtimeImage: 'node:24-bookworm-slim',
     imageId: `sha256:${'1'.repeat(64)}`, containerImageId: `sha256:${'1'.repeat(64)}`,
     mountedSourceRevision: revision, workspaceMounted: true } };
   write(`${callbackDirectory}/microsoft-callback-report.json`, containerReport);

@@ -322,7 +322,7 @@ afterAll(async () => {
   await destroyAdminConnection();
 });
 
-describe.sequential("AlgaDesk to PSA product upgrade engine (real DB)", () => {
+describe("AlgaDesk to PSA product upgrade engine (real DB)", () => {
   it("T001: PSA seed 03 produces exactly the role grant-module permission set", async () => {
     await withFixture(async (fixture) => {
       await runOnboardingSeeds(fixture.tenantId, "psa", {

@@ -9,7 +9,7 @@ describe('durable comment publication across channels', () => {
     const redis = Object.assign(new EventEmitter(), {
       connect: async () => { redis.emit('connect'); redis.emit('ready'); }, quit: async () => undefined,
       xAck: vi.fn(async()=>1), xGroupCreate: async()=>undefined,
-      sIsMember: async(key:string,id:string)=>sets.get(key)?.has(id)||false,
+      sIsMember: async(key:string,id:string)=>sets.get(key)?.has(id)?1:0,
       sAdd: async(key:string,id:string)=>{if(!sets.has(key))sets.set(key,new Set());sets.get(key)!.add(id);return 1;}, expire:async()=>1,
     });
     vi.doMock('redis',()=>({createClient:()=>redis}));

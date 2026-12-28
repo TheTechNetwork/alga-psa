@@ -1,3 +1,4 @@
+import { toPgBossQueueName } from '@alga-psa/jobs/lib/pgBossQueues';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import type { Knex } from 'knex';
@@ -1333,7 +1334,7 @@ describe('ticket comment attachments (migrated PostgreSQL)', () => {
   });
 
   it('live PgBoss discovery reuses workers and recovers a committed publication to SMTP once', async () => {
-    const { default: PgBoss } = await import('pg-boss');
+    const { PgBoss } = await import('pg-boss');
     const { EmulatorHost } = await import('@alga-psa/emulator-host');
     const { default: smtpSink } = await import('@alga-psa/emulator-smtp-sink');
     const mailHost = new EmulatorHost({ emulators: [smtpSink], controlPort: 0, ports: { 'smtp-sink': 0 } });
@@ -1387,12 +1388,12 @@ describe('ticket comment attachments (migrated PostgreSQL)', () => {
       // manually dispatch only this tenant's recovery job, never other tenants.
       spy(vi.spyOn(runner, 'scheduleRecurringJob').mockResolvedValue({ jobId: randomUUID() }));
       await registerAllJobHandlers({ includeEnterprise: false });
-      for (const name of JobHandlerRegistry.getAll().keys()) await boss.createQueue(name);
+      for (const name of JobHandlerRegistry.getAll().keys()) await boss.createQueue(toPgBossQueueName(name));
       const registrations = vi.spyOn(boss, 'work');
       const discovery = createCommentRecoveryScheduleDiscovery(initializeJobRunner);
       await discovery.tick(); await discovery.tick(); await discovery.tick();
       for (const name of JobHandlerRegistry.getAll().keys()) {
-        expect(registrations.mock.calls.filter(([queue]) => queue === name), name).toHaveLength(1);
+        expect(registrations.mock.calls.filter(([queue]) => queue === toPgBossQueueName(name)), name).toHaveLength(1);
       }
       const publish = vi.spyOn(publishers, 'publishStoredWorkflowEvent')
         .mockRejectedValueOnce(new Error('Recoverable publication transport outage'))
@@ -1400,7 +1401,7 @@ describe('ticket comment attachments (migrated PostgreSQL)', () => {
       spy(publish);
       const runRecovery = async () => {
         const id = await boss.send('recover-comment-publications', { tenantId: tenant });
-        await vi.waitFor(async () => expect((await boss.getJobById('recover-comment-publications', id!))?.state).toBe('completed'), { timeout: 15000, interval: 100 });
+        await vi.waitFor(async () => expect((await boss.findJobs('recover-comment-publications', { id: id! }))[0]?.state).toBe('completed'), { timeout: 15000, interval: 100 });
       };
       const stored = () => tenantDb(conn, tenant).table('comments').where({ comment_id: comment }).first();
       const eventId = (await stored()).scheduled_publish_event_id;

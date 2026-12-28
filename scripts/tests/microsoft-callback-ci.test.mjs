@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 import { callbackRuntimeBinding, callbackComposeOverride } from '../run-microsoft-callback-ci.mjs';
 import { verifyMicrosoftCallbackEvidence } from '../lib/microsoft-callback-evidence.mjs';
 import { DEVELOPMENT_RUNTIME_COMPOSE_FILE, DEVELOPMENT_RUNTIME_IMAGE, DEVELOPMENT_RUNTIME_WORKSPACE_TARGET } from '../lib/development-runtime.mjs';

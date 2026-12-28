@@ -13,7 +13,7 @@ it.each(['ce', 'ee'])('reproduces the published %s OpenAPI artifacts', (edition)
   const outputDir = fs.mkdtempSync(path.join(os.tmpdir(), 'alga-openapi-'));
   try {
     const result = spawnSync(process.execPath, [
-      path.join(repoRoot, 'node_modules/vite-node/vite-node.mjs'),
+      path.join(repoRoot, 'node_modules/vite-node/dist/cli.mjs'),
       '--config', 'server/vitest.config.ts',
       'sdk/scripts/generate-openapi.ts', '--',
       '--edition', edition, '--output', outputDir,

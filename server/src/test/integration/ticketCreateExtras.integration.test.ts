@@ -40,7 +40,7 @@ vi.mock('@alga-psa/auth', async () => {
 
 const HOOK_TIMEOUT = 900_000;
 
-describe.sequential('addTicket create extras (integration)', () => {
+describe('addTicket create extras (integration)', () => {
   const context = new TestContext({ runSeeds: true });
   let realPermissionCheck: typeof rbac.hasPermission;
 

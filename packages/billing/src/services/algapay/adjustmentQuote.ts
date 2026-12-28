@@ -75,7 +75,7 @@ function addRefundReferenceMatches(
   for (const field of fields) {
     query.orWhereRaw(
       "jsonb_typeof(??->?) = 'string' AND btrim(??->>?, ?) = ANY(?::text[])",
-      [column, field, column, field, REFUND_REFERENCE_WHITESPACE, refundIds],
+      [column, field, column, field, REFUND_REFERENCE_WHITESPACE, [...refundIds]],
     );
   }
 }
@@ -1086,7 +1086,7 @@ async function loadQuoteStates(
             .whereIn('request_id', requestIds)
             .orWhereRaw("payload->>'original_transaction_id' = ANY(?::text[])", [transactionIds])
             .orWhereRaw("payload->>'payment_id' = ANY(?::text[])", [paymentIds])
-            .orWhereRaw("btrim(payload->>'refund_id', ?) = ANY(?::text[])", [REFUND_REFERENCE_WHITESPACE, refundIds])
+            .orWhereRaw("btrim(payload->>'refund_id', ?) = ANY(?::text[])", [REFUND_REFERENCE_WHITESPACE, [...refundIds]])
             .orWhereRaw("payload->>'dispute_id' = ANY(?::text[])", [disputeIds])
             .orWhereRaw("payload->>'allocation_id' = ANY(?::text[])", [allocationIds])
             .orWhereRaw("payload->>'transaction_id' = ANY(?::text[])", [transactionIds])));

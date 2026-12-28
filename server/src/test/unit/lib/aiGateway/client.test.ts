@@ -219,7 +219,7 @@ describe('AI gateway client', () => {
       402,
       { code: 'no_subscription' },
       undefined,
-      {},
+      new Headers(),
     );
 
     const creditsError = toAiCreditsError(sdkError);

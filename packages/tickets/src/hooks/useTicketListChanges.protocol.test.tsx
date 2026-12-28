@@ -5,6 +5,7 @@ import { existsSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { WebSocket } from 'ws';
 import * as editor from '@alga-psa/ui/editor';
 import { useTicketListChanges } from './useTicketListChanges';
 
@@ -39,16 +40,20 @@ describe('ticket list hook with installed Hocuspocus transport', () => {
       repositoryRoot = parent;
     }
     const requireFromRepository = createRequire(resolve(repositoryRoot, 'package.json'));
-    const { Hocuspocus } = requireFromRepository(resolve(repositoryRoot, 'hocuspocus/node_modules/@hocuspocus/server/dist/hocuspocus-server.cjs'));
+    const { Server } = requireFromRepository(resolve(repositoryRoot, 'hocuspocus/node_modules/@hocuspocus/server/dist/hocuspocus-server.cjs'));
     const { resolveDocumentAuthenticationContext, resolveDocumentConnectionContext } = await import('../../../../hocuspocus/ticketChangeConnectionContext.js');
+    const { SocketCloseExtension } = await import('../../../../hocuspocus/SocketCloseExtension.js');
     const { TicketUpdatesExtension } = await import('../../../../hocuspocus/TicketUpdatesExtension.js');
     const extension = new TicketUpdatesExtension({ listChangeAuthorizationUrl: 'http://internal/api/internal/tickets/live-change', listChangeApiKey: 'key' });
     extension.onConfigure = async ({ instance }: any) => { extension.instance = instance; };
 
     const authenticationTimes: number[] = [];
     let authenticatedHandshakes = 0;
-    const server = new Hocuspocus({
-      extensions: [extension],
+    const server = new Server({
+      port: 0,
+      address: '127.0.0.1',
+      stopOnSignals: false,
+      extensions: [new SocketCloseExtension(), extension],
       onConnect: resolveDocumentConnectionContext,
       onAuthenticate: async (data: any) => {
         authenticationTimes.push(Date.now());
@@ -58,9 +63,10 @@ describe('ticket list hook with installed Hocuspocus transport', () => {
       },
       quiet: true,
     });
-    await server.listen(0);
+    await server.listen();
+    const { documents } = server.hocuspocus;
     const oldUrl = process.env.NEXT_PUBLIC_HOCUSPOCUS_URL;
-    process.env.NEXT_PUBLIC_HOCUSPOCUS_URL = server.webSocketURL;
+    process.env.NEXT_PUBLIC_HOCUSPOCUS_URL = `ws://127.0.0.1:${server.address.port}`;
 
     const changed = {
       ticketId: 'ticket-live', statusId: 'status-open', assigneeIds: [userId],
@@ -83,6 +89,9 @@ describe('ticket list hook with installed Hocuspocus transport', () => {
       return result;
     });
 
+    // jsdom's own WebSocket cannot dispatch events while jsdom's Event is global.
+    vi.stubGlobal('WebSocket', WebSocket);
+
     const onChange = vi.fn();
     const recoveryQueries = vi.fn();
     const { unmount } = renderHook(() => useTicketListChanges(tenantId, onChange, {
@@ -102,7 +111,7 @@ describe('ticket list hook with installed Hocuspocus transport', () => {
       expect(providers[0].configuration.websocketProvider.configuration.maxAttempts).toBe(0);
 
       const room = `tenant:${tenantId}:ticket-changes`;
-      expect(server.documents.has(room)).toBe(true);
+      expect(documents.has(room)).toBe(true);
       expect(extension.listConnections.get(room)?.size).toBe(1);
       const received = new Promise<void>(resolve => onChange.mockImplementationOnce(() => resolve()));
       await extension.handleListMessage(JSON.stringify({ ticketId: changed.ticketId, updatedAt: changed.updatedAt }), `ticket-list-changes:${tenantId}`);
@@ -117,7 +126,7 @@ describe('ticket list hook with installed Hocuspocus transport', () => {
       expect(authenticationTimes).toHaveLength(4);
       expect(providers).toHaveLength(1);
       expect(recoveryQueries).toHaveBeenCalledTimes(2);
-      expect(server.documents.get(room)?.connections.size).toBe(1);
+      expect(documents.get(room)?.connections.size).toBe(1);
     } finally {
       unmount();
       await server.destroy();

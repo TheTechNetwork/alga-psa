@@ -87,10 +87,10 @@ export default function SatisfactionDistribution({ distribution }: SatisfactionD
                     borderRadius: '0.5rem',
                     color: 'rgb(var(--color-text-900))',
                   }}
-                  formatter={(value: number, name: string) => {
+                  formatter={(value, name) => {
                     if (name === 'percentage') {
                       return [
-                        percentFormatter.format(value / 100),
+                        percentFormatter.format(Number(value) / 100),
                         t('dashboard.satisfactionDistribution.tooltip.percent', {
                           defaultValue: 'Percent',
                         }),

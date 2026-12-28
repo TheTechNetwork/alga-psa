@@ -129,7 +129,7 @@ async function computeMonotonicTransitionAppliedAt(
   }
 
   const predicates: string[] = ['(entra_tenant_id = ? AND entra_object_id = ?)'];
-  const bindings: unknown[] = [input.tenantId, input.entraTenantId, input.entraObjectId];
+  const bindings: Knex.RawBinding[] = [input.tenantId, input.entraTenantId, input.entraObjectId];
 
   const seenPairs = new Set<string>();
   const addContactPair = (

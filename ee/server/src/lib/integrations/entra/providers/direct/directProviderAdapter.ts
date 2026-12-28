@@ -111,7 +111,7 @@ function classifyDirectSnapshotError(
   }
 
   const httpStatus =
-    (axios.isAxiosError(error) ? error.response?.status ?? null : null) ??
+    (axios.isAxiosError(error) ? error.response?.status : undefined) ??
     extractHttpStatusFromSanitizedError(sanitized);
 
   if (context === 'group_members') {

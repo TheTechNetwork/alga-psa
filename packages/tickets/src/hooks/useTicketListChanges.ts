@@ -69,8 +69,7 @@ export function useTicketListChanges(tenantId: string | undefined, onChange: (ev
       authRetryTimer = setTimeout(() => {
         authRetryTimer = undefined;
         if (disposed || authorized || provider?.isAuthenticated) return;
-        // Authentication rejection detaches this provider and stops its socket.
-        // Reuse the same provider and explicitly restart its configured transport.
+        // Reuse the same provider and restart its socket for the fresh token.
         const websocket = provider?.configuration.websocketProvider;
         if (!websocket) return;
         const connectAfterClose = ({ status }: { status: string }) => {
@@ -91,18 +90,15 @@ export function useTicketListChanges(tenantId: string | undefined, onChange: (ev
       if (disposed) return;
       const connection = createYjsProvider(`tenant:${tenantId}:ticket-changes`, {
         token: fetchTicketChangeToken,
-        preserveConnection: false,
-        websocketOptions: {
-          // Socket loss is retried by the websocket provider. The hook owns only
-          // rejected authentication retries, which need a fresh token each time.
-          maxAttempts: 0,
-          delay: 1000,
-          initialDelay: 0,
-          factor: 2,
-          minDelay: 1000,
-          maxDelay: 30_000,
-          jitter: true,
-        },
+        // Socket loss is retried by the websocket provider. The hook owns only
+        // rejected authentication retries, which need a fresh token each time.
+        maxAttempts: 0,
+        delay: 1000,
+        initialDelay: 0,
+        factor: 2,
+        minDelay: 1000,
+        maxDelay: 30_000,
+        jitter: true,
       });
       provider = connection.provider;
       destroyConnection = connection.destroy;

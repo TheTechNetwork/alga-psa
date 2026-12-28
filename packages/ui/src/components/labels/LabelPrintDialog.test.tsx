@@ -22,7 +22,7 @@ const hook = vi.hoisted(() => ({
 vi.mock('../../lib/i18n/client', () => ({
   useTranslation: () => ({
     t: (key: string, options?: Record<string, unknown>) => {
-      if (translation.t) return translation.t(key, options);
+      if (translation.t) return String(translation.t(key, options as never));
       let s = String(options?.defaultValue ?? key);
       for (const [k, v] of Object.entries(options ?? {})) s = s.replace(`{{${k}}}`, String(v));
       return s;

@@ -1,4 +1,4 @@
-FROM node:18-bullseye-slim
+FROM node:24-bookworm-slim
 
 # Environment variables
 ENV PUPPETEER_SKIP_CHROMIUM_DOWNLOAD=true

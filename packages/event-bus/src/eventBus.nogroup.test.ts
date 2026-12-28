@@ -28,7 +28,12 @@ function installMocks(configure: (client: FakeRedisClient) => void): Harness {
   vi.doMock('redis', () => ({
     createClient: () => {
       const client = new EventEmitter() as FakeRedisClient;
-      client.executeIsolated = async (callback: any) => callback(client);
+      client.duplicate = () => Object.assign(new EventEmitter(), {
+        isOpen: true,
+        connect: vi.fn(async () => undefined),
+        destroy: vi.fn(),
+        xReadGroup: (...args: any[]) => client.xReadGroup(...args),
+      }) as any;
       client.connect = vi.fn(async () => {
         client.emit('connect');
         client.emit('ready');
@@ -41,7 +46,7 @@ function installMocks(configure: (client: FakeRedisClient) => void): Harness {
       client.xPending = vi.fn(async () => ({ pending: 0 }));
       client.xPendingRange = vi.fn(async () => []);
       client.xClaim = vi.fn(async () => []);
-      client.sIsMember = vi.fn(async () => false);
+      client.sIsMember = vi.fn(async () => 0);
       client.sAdd = vi.fn(async () => 1);
       client.expire = vi.fn(async () => 1);
       configure(client);
@@ -91,7 +96,7 @@ describe('EventBus NOGROUP self-heal', () => {
         }
         return null;
       });
-      client.sIsMember = vi.fn(async (_k: string, member: string) => processed.has(member));
+      client.sIsMember = vi.fn(async (_k: string, member: string) => (processed.has(member) ? 1 : 0));
       client.sAdd = vi.fn(async (_k: string, member: string) => {
         processed.add(member);
         return 1;

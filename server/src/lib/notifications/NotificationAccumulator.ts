@@ -175,7 +175,7 @@ export class NotificationAccumulator {
 
     try {
       // Check if there's an existing pending notification
-      const existingData = await this.redis.get(pendingKey);
+      const existingData = (await this.redis.get(pendingKey)) as string | null;
 
       const newEvent: AccumulatedTicketEvent = {
         timestamp: new Date().toISOString(),
@@ -320,7 +320,7 @@ export class NotificationAccumulator {
 
         try {
           // We successfully claimed this item, now process it
-          const data = await this.redis.get(pendingKey);
+          const data = (await this.redis.get(pendingKey)) as string | null;
 
           if (!data) {
             // Data was already cleaned up, nothing to do
@@ -347,7 +347,7 @@ export class NotificationAccumulator {
 
         } catch (error) {
           if (this.isRetryableError(error)) {
-            const data = await this.redis.get(pendingKey);
+            const data = (await this.redis.get(pendingKey)) as string | null;
             if (data) {
               const notification = JSON.parse(data) as PendingNotification;
               const nextRetryCount = (notification.retryCount ?? 0) + 1;
@@ -429,7 +429,7 @@ export class NotificationAccumulator {
         }
 
         try {
-          const data = await this.redis.get(pendingKey);
+          const data = (await this.redis.get(pendingKey)) as string | null;
 
           if (!data) {
             continue;
@@ -509,7 +509,7 @@ export class NotificationAccumulator {
       const oldest = await this.redis.zRange(flushTimesKey, 0, 0);
 
       if (oldest.length > 0) {
-        const score = await this.redis.zScore(flushTimesKey, oldest[0]);
+        const score = (await this.redis.zScore(flushTimesKey, oldest[0])) as number | null;
         if (score !== null) {
           // Score is the flush time, created time is score - accumulationWindowMs
           const createdAt = score - this.config.accumulationWindowMs;

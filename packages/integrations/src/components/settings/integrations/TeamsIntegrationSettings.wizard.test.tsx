@@ -7,7 +7,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 
 const getMicrosoftIntegrationStatusMock = vi.hoisted(() => vi.fn());
 const getTeamsIntegrationStatusMock = vi.hoisted(() => vi.fn());

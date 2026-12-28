@@ -10,7 +10,7 @@ jobs:
   bidi-control-guard:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Install ripgrep
         uses: ./.github/actions/install-ripgrep
       - name: Check for bidirectional Unicode controls

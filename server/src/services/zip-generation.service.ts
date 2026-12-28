@@ -1,5 +1,5 @@
 import { createWriteStream } from 'fs';
-import archiver from 'archiver';
+import { ZipArchive } from 'archiver';
 import { FileStoreModel } from '@alga-psa/storage';
 import { StorageService } from '@alga-psa/storage/StorageService';
 import { createTenantKnex } from '../lib/db';
@@ -12,7 +12,7 @@ export class ZipGenerationService {
   }
 
   async generateZipFromFileRecords(fileRecords: {file_id: string}[]): Promise<string> {
-    const archive = archiver('zip', { zlib: { level: 9 } });
+    const archive = new ZipArchive({ zlib: { level: 9 } });
     const outputFilePath = `/tmp/invoices-${Date.now()}.zip`;
     const output = createWriteStream(outputFilePath);
 

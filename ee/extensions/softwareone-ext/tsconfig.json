@@ -17,18 +17,18 @@
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
-    "baseUrl": ".",
     "paths": {
-      "@alga/ui-kit": ["../..//server/packages/ui-kit/src"],
-      "@swone/api/*": ["src/api/*"],
-      "@swone/components/*": ["src/components/*"],
-      "@swone/handlers/*": ["src/handlers/*"],
-      "@swone/hooks/*": ["src/hooks/*"],
-      "@swone/pages/*": ["src/pages/*"],
-      "@swone/services/*": ["src/services/*"],
-      "@swone/types/*": ["src/types/*"],
-      "@swone/utils/*": ["src/utils/*"]
-    }
+      "@alga/ui-kit": ["../../server/packages/ui-kit/src"],
+      "@swone/api/*": ["./src/api/*"],
+      "@swone/components/*": ["./src/components/*"],
+      "@swone/handlers/*": ["./src/handlers/*"],
+      "@swone/hooks/*": ["./src/hooks/*"],
+      "@swone/pages/*": ["./src/pages/*"],
+      "@swone/services/*": ["./src/services/*"],
+      "@swone/types/*": ["./src/types/*"],
+      "@swone/utils/*": ["./src/utils/*"]
+    },
+    "types": ["*"]
   },
   "include": ["src"],
   "exclude": ["node_modules", "dist"]

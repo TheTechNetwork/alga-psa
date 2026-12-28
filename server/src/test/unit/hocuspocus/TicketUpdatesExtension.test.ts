@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import jwt from 'jsonwebtoken';
+import { withSocketParameters } from '@alga-psa/ui/editor/yjs-config';
+import { startHocuspocusServer } from './startHocuspocusServer';
 
 const createClientMock = vi.fn();
 
@@ -210,8 +212,8 @@ describe('TicketUpdatesExtension', () => {
     await extension.onConfigure({ instance });
     const allowed = { sendStateless: vi.fn(), context: { ticketChangesAccess: { tenantId: 'tenant-1', userId: 'allowed', expiresAt: Date.now() + 60_000 } } };
     const denied = { sendStateless: vi.fn(), context: { ticketChangesAccess: { tenantId: 'tenant-1', userId: 'denied', expiresAt: Date.now() + 60_000 } } };
-    await extension.connected({ documentName: 'tenant:tenant-1:ticket-changes', context: allowed.context, connectionInstance: allowed });
-    await extension.connected({ documentName: 'tenant:tenant-1:ticket-changes', context: denied.context, connectionInstance: denied });
+    await extension.connected({ documentName: 'tenant:tenant-1:ticket-changes', context: allowed.context, connection: allowed });
+    await extension.connected({ documentName: 'tenant:tenant-1:ticket-changes', context: denied.context, connection: denied });
     const oldFetch = globalThis.fetch;
     const fetchMock = vi.fn(async (_url: any, init: any) => {
       const body = JSON.parse(init.body);
@@ -229,8 +231,8 @@ describe('TicketUpdatesExtension', () => {
     expect(denied.sendStateless).not.toHaveBeenCalled();
     expect(document.broadcastStateless).not.toHaveBeenCalled();
     expect(JSON.parse(allowed.sendStateless.mock.calls[0][0]).boardId).toBe('board-a');
-    await extension.onDisconnect({ documentName: 'tenant:tenant-1:ticket-changes', connectionInstance: allowed });
-    await extension.onDisconnect({ documentName: 'tenant:tenant-1:ticket-changes', connectionInstance: denied });
+    await extension.onDisconnect({ documentName: 'tenant:tenant-1:ticket-changes', connection: allowed });
+    await extension.onDisconnect({ documentName: 'tenant:tenant-1:ticket-changes', connection: denied });
     await extension.onDestroy();
   });
 
@@ -265,7 +267,7 @@ describe('TicketUpdatesExtension', () => {
     await extension.onConfigure({ instance });
     hocuspocus.configuration.extensions.push(extension);
     const connection = { context, socketId: 'socket-1', close: vi.fn(), sendStateless: vi.fn() };
-    await hocuspocus.hooks('connected', { documentName: roomName, context, connectionInstance: connection });
+    await hocuspocus.hooks('connected', { documentName: roomName, context, connection });
     const oldFetch = globalThis.fetch;
     vi.stubGlobal('fetch', vi.fn(async () => ({ ok: true, json: async () => ({ change: { ticketId: 'ticket-a', boardId: 'board-a', statusId: 'status-a', assigneeIds: [], actorUserId: 'other', updatedAt: new Date().toISOString() } }) })) as any);
     try {
@@ -294,7 +296,6 @@ describe('TicketUpdatesExtension', () => {
       ? jwt.sign({ tenantId, userId, ticketId, iat: now, exp: now + 300 }, process.env.HOCUSPOCUS_JWT_SECRET)
       : jwt.sign({ scope: 'ticket-changes', tenantId, userId, sessionId, iat: now, exp: now + 300 },
         process.env.HOCUSPOCUS_JWT_SECRET, { algorithm: 'HS256', audience: 'ticket-changes' });
-    const { Hocuspocus } = await import('../../../../../hocuspocus/node_modules/@hocuspocus/server/dist/hocuspocus-server.esm.js');
     const { HocuspocusProvider } = await import('@hocuspocus/provider');
     const { resolveDocumentAuthenticationContext, resolveDocumentConnectionContext } = await import('../../../../../hocuspocus/ticketChangeConnectionContext.js');
     let authenticatedContext: Record<string, unknown> | undefined;
@@ -303,12 +304,10 @@ describe('TicketUpdatesExtension', () => {
       authenticatedContext = result;
       return result;
     };
-    const server = new Hocuspocus({ onAuthenticate: authenticate, onConnect: resolveDocumentConnectionContext, quiet: true });
-    await server.listen(0);
+    const { server, documents, url } = await startHocuspocusServer({ onAuthenticate: authenticate, onConnect: resolveDocumentConnectionContext });
     const room = isDetail ? `ticket:${tenantId}:${ticketId}` : `tenant:${tenantId}:ticket-changes`;
     const makeProvider = (authToken: string) => new HocuspocusProvider({
-      url: server.webSocketURL, name: room, token: authToken, preserveConnection: false,
-      ...(isDetail ? { parameters: { token: authToken } } : {}),
+      url: isDetail ? withSocketParameters(url, { token: authToken }) : url, name: room, token: authToken,
     });
     const waitFor = (provider: InstanceType<typeof HocuspocusProvider>, event: string) => new Promise<void>((resolve, reject) => {
       const timeout = setTimeout(() => reject(new Error(`Timed out waiting for ${event}`)), 3000);
@@ -317,7 +316,7 @@ describe('TicketUpdatesExtension', () => {
     const accepted = makeProvider(token);
     try {
       await waitFor(accepted, 'authenticated');
-      const document = server.documents.get(room);
+      const document = documents.get(room);
       expect(document?.connections.size).toBe(1);
       const key = isDetail ? 'ticketAccess' : 'ticketChangesAccess';
       const principal = isDetail ? { tenantId, userId, ticketId } : { tenantId, userId, sessionId };
@@ -344,7 +343,7 @@ describe('TicketUpdatesExtension', () => {
     const local = new Document(room);
     const remote = new Document(room);
     const principal = (userId: string) => ({
-      webSocket: {}, send: vi.fn(), sendStateless: vi.fn(), close: vi.fn(),
+      webSocket: {}, messageAddress: room, send: vi.fn(), sendStateless: vi.fn(), close: vi.fn(),
       context: { ticketChangesAccess: { tenantId: 'tenant-a', userId, expiresAt: Date.now() + 60_000 } },
     });
     const allowed = principal('allowed');
@@ -363,8 +362,8 @@ describe('TicketUpdatesExtension', () => {
     local.beforeBroadcastStateless(forwarded);
     const extension = new TicketUpdatesExtension({ listChangeApiKey: 'internal-key' });
     extension.instance = { documents: new Map([[room, local]]) };
-    await extension.connected({ documentName: room, context: allowed.context, connectionInstance: allowed });
-    await extension.connected({ documentName: room, context: localDenied.context, connectionInstance: localDenied });
+    await extension.connected({ documentName: room, context: allowed.context, connection: allowed });
+    await extension.connected({ documentName: room, context: localDenied.context, connection: localDenied });
     const change = { ticketId: 'restricted-ticket', updatedAt: new Date().toISOString(), searchText: 'restricted title' };
     vi.stubGlobal('fetch', vi.fn(async (_url, init) => ({
       ok: true, json: async () => ({ change: JSON.parse(init.body as string).userId === 'allowed' ? change : null }),

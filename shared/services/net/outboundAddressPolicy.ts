@@ -165,7 +165,7 @@ export function createOutboundPinnedLookup(destination: ValidatedOutboundDestina
 }
 
 /** Construct ImapFlow options with the validated lookup on both TCP and TLS paths. */
-export function createPinnedImapTransportOptions<T extends Record<string, any>>(
+export function createPinnedImapTransportOptions<T extends Record<string, any> & { logger?: false }>(
   options: T,
   destination: ValidatedOutboundDestination,
 ): T {

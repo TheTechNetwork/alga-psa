@@ -1,4 +1,4 @@
-import '@testing-library/jest-dom'
+import '@testing-library/jest-dom/vitest'
 // Next's programmatic entrypoint installs this during app.prepare(), but the
 // single-fork integration worker collects server-action modules before any app
 // is prepared. Ensure those modules snapshot Node's real AsyncLocalStorage

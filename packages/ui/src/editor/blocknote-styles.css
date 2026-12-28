@@ -1,5 +1,5 @@
 /*
- * BlockNote 0.47 style bundle.
+ * BlockNote 0.59 style bundle.
  *
  * `@blocknote/mantine/style.css` internally chains:
  *   mantineStyles.css  → Mantine component CSS (@mantine/core/styles/*)
@@ -18,6 +18,14 @@
 @import "../../../../node_modules/@blocknote/react/dist/style.css";
 @import "./_blocknoteStyles-patched.css";
 @import "../../../../node_modules/@blocknote/mantine/src/mantineStyles.css";
+
+/*
+ * Hide the ":" emoji picker while nothing matches, instead of showing "no
+ * results": typing an emoticon such as ":-)" would otherwise flash the picker.
+ */
+.bn-inline-emoji-picker:has(.bn-frimousse-empty) {
+  display: none;
+}
 
 /*
  * Suppress BlockNote's block-type placeholders ("Heading", "List item", ...)

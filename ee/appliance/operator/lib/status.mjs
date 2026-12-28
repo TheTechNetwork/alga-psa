@@ -203,7 +203,7 @@ function imageSizeEstimate(image) {
   if (/ghcr\.io\/nine-minds\/alga-psa-ee:/i.test(value)) {
     return { estimatedCompressedBytes: 1865000000, estimatedSizeHuman: '~1.8 GB' };
   }
-  if (/node:20-alpine/i.test(value)) {
+  if (/node:(20|24)-alpine/i.test(value)) {
     return { estimatedCompressedBytes: 59000000, estimatedSizeHuman: '~60 MB' };
   }
   return { estimatedCompressedBytes: null, estimatedSizeHuman: null };

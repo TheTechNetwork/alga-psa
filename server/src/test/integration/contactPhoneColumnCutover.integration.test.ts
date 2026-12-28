@@ -83,7 +83,7 @@ async function createClient(db: Knex, tenantId: string, clientId: string) {
   });
 }
 
-describe.sequential('contact phone column cutover integration', () => {
+describe('contact phone column cutover integration', () => {
   let db: Knex;
   let adminDb: Knex;
 

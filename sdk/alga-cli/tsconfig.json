@@ -8,7 +8,6 @@
     "moduleResolution": "bundler",
     "target": "ES2022",
     "noEmit": false,
-    "baseUrl": ".",
     "paths": {
       "@alga-psa/client-sdk": ["../alga-client-sdk/dist/index.d.ts"]
     },

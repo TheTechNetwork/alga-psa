@@ -3,7 +3,7 @@ import { EventEmitter } from 'node:events';
 import { randomUUID } from 'node:crypto';
 
 type FakeRedisClient = EventEmitter & {
-  executeIsolated: <T>(callback: (reader: FakeRedisClient) => Promise<T>) => Promise<T>;
+  duplicate: () => FakeRedisClient;
   connect: () => Promise<void>;
   disconnect: () => void;
   quit: () => Promise<void>;
@@ -13,7 +13,7 @@ type FakeRedisClient = EventEmitter & {
   xPending: (...args: any[]) => Promise<{ pending: number }>;
   xPendingRange: (...args: any[]) => Promise<any[]>;
   xClaim: (...args: any[]) => Promise<any>;
-  sIsMember: (...args: any[]) => Promise<boolean>;
+  sIsMember: (...args: any[]) => Promise<number>;
   sAdd: (...args: any[]) => Promise<number>;
   expire: (...args: any[]) => Promise<number>;
 };
@@ -58,7 +58,12 @@ describe('EventBus pending message recovery', () => {
       return {
         createClient: () => {
           const client = new EventEmitter() as FakeRedisClient;
-          client.executeIsolated = async callback => callback(client);
+          client.duplicate = () => Object.assign(new EventEmitter(), {
+        isOpen: true,
+        connect: vi.fn(async () => undefined),
+        destroy: vi.fn(),
+        xReadGroup: (...args: any[]) => client.xReadGroup(...args),
+      }) as any;
 
           client.connect = vi.fn(async () => {
             client.emit('connect');
@@ -99,7 +104,7 @@ describe('EventBus pending message recovery', () => {
             ])
             .mockResolvedValue([]);
 
-          client.sIsMember = vi.fn(async (_key: string, member: string) => processed.has(member));
+          client.sIsMember = vi.fn(async (_key: string, member: string) => (processed.has(member) ? 1 : 0));
           client.sAdd = vi.fn(async (_key: string, member: string) => {
             processed.add(member);
             return 1;

@@ -9,6 +9,6 @@
     "component": "mkdir -p dist && jco componentize ./index.js --wit ../../../wit/extension-runner.wit --world-name runner --disable all --out ./dist/component.wasm"
   },
   "devDependencies": {
-    "@bytecodealliance/componentize-js": "^0.19.3"
+    "@bytecodealliance/componentize-js": "^0.25.1"
   }
 }

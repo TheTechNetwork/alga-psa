@@ -78,7 +78,7 @@ async function withTime(work: (f: any) => Promise<void>) {
 
 const sponsorRows = (f: any, entryId: string) => f.sponsor.table('time_entries').where('entry_id', entryId).first();
 
-describe.sequential('L6a2 deploy-fix round', () => {
+describe('L6a2 deploy-fix round', () => {
   it('fix 1: the exact drawer payload (every blank field is an empty string) saves a commercial co_managed entry', () => withTime(async f => {
     const { saveTimeEntry } = await import('../../../../packages/scheduling/src/actions/timeEntryCrudActions');
     f.as(f.principal);

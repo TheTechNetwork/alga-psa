@@ -14,7 +14,7 @@ test('real Vitest omitted TODO/skip registrations remain failures without claimi
   writeFileSync(path.join(directory, 'cases.test.js'), 'test("executed",()=>{}); test.todo("policy undecided"); test.skip("intentionally skipped",()=>{});');
   const cli = fileURLToPath(new URL('../../node_modules/vitest/vitest.mjs', import.meta.url));
   const launch = args => spawnSync(process.execPath, [cli, ...args], { cwd: directory, encoding: 'utf8', timeout: 30_000 });
-  const collection = launch(['list', '--json=collected.json']);
+  const collection = launch(['list', '--staticParse=false', '--json=collected.json']);
   assert.equal(collection.status, 0, collection.stderr);
   const execution = launch(['run', '--reporter=json', '--outputFile=results.json']);
   assert.equal(execution.status, 0, execution.stderr);
@@ -62,7 +62,7 @@ test('a no-op conditional registrar keeps an opt-in test out of the strict evide
   const cli = fileURLToPath(new URL('../../node_modules/vitest/vitest.mjs', import.meta.url));
   const launch = (args, env) => spawnSync(process.execPath, [cli, ...args], { cwd: directory, encoding: 'utf8', timeout: 30_000, env: { ...process.env, ...env } });
 
-  const collection = launch(['list', '--json=collected.json']);
+  const collection = launch(['list', '--staticParse=false', '--json=collected.json']);
   assert.equal(collection.status, 0, collection.stderr);
   const execution = launch(['run', '--reporter=json', '--outputFile=results.json']);
   assert.equal(execution.status, 0, execution.stderr);
@@ -80,7 +80,7 @@ test('a no-op conditional registrar keeps an opt-in test out of the strict evide
   assert.equal(evidence.counts.skipped + evidence.counts.pending + evidence.counts.todo, 0);
 
   // With the flag set the test registers instead of vanishing.
-  const enabled = launch(['list', '--json=collected.json'], { RUN_OPT: '1' });
+  const enabled = launch(['list', '--staticParse=false', '--json=collected.json'], { RUN_OPT: '1' });
   assert.equal(enabled.status, 0, enabled.stderr);
   const enabledCollected = JSON.parse(readFileSync(path.join(directory, 'collected.json')));
   assert.ok(enabledCollected.some(entry => entry.name === 'opt-in docker packaging'), 'opt-in test registers when the flag is set');

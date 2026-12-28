@@ -25,10 +25,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
       - name: Aggregate per-run flaky-test artifacts
         run: node scripts/collect-flaky-tests.mjs test-results/flaky-tests
         env:
@@ -49,7 +49,7 @@ jobs:
       # is the signal; this upload warns rather than piling on a second error.
       - name: Preserve flaky test report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: flaky-test-report-${{ github.run_id }}
           path: test-results/flaky-tests/

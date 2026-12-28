@@ -22,8 +22,8 @@ import { captureServerUnitSource, verifyServerUnitExecution } from './verify-ser
 // scripts/merge-server-unit-shards.mjs reunites the partitions.
 export const serverUnitSelection = ['src/test/unit', '../packages', '../shared', '../ee/packages/workflows/src/actions'];
 /** The merge step in unit-tests.yml passes these same two flags; the shard test reuses them. */
-export const coverageProviderArgs = root => ['--coverage.provider=custom',
-  `--coverage.customProviderModule=${path.join(root, 'scripts/lib/vitest-coverage-provider.mjs')}`];
+export const coverageProviderArgs = (root, provider = 'vitest-coverage-provider.mjs') => ['--coverage.provider=custom',
+  `--coverage.customProviderModule=${path.join(root, 'scripts/lib', provider)}`];
 
 export function runServerUnitShard({ root, index, total, workers, env = process.env }) {
   const server = path.join(root, 'server');

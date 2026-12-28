@@ -17,7 +17,7 @@ import {
   ticketProjectIdExpression,
 } from '@alga-psa/shared/billingClients/ticketProjectAttribution';
 
-const COUNTABLE_INVOICE_STATUSES = [
+const COUNTABLE_INVOICE_STATUSES: string[] = [
   'sent',
   'paid',
   'partially_applied',
@@ -25,7 +25,7 @@ const COUNTABLE_INVOICE_STATUSES = [
   'open',
   'completed',
   'Unpaid',
-] as const;
+];
 
 type ProfitabilityDateInput = {
   startDate?: string;

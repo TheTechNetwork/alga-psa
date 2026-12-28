@@ -6,8 +6,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export default defineConfig({
-  esbuild: {
-    jsx: "automatic",
+  oxc: {
+    jsx: { runtime: "automatic" },
   },
   resolve: {
     alias: {
@@ -26,6 +26,8 @@ export default defineConfig({
     },
   },
   test: {
+    // This package has its own lockfile; the shared cache is cleared whenever the lockfile differs.
+    fsModuleCachePath: "./node_modules/.vitest-cache",
     environment: "node",
     include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
     setupFiles: ["./vitest.setup.ts"],

@@ -78,7 +78,7 @@ export async function consumeMicrosoftEmailSetupState(
   try {
     const client = await getRedisClient();
     if (client) {
-      const raw = await client.getDel(key);
+      const raw = (await client.getDel(key)) as string | null;
       if (raw) {
         try {
           return JSON.parse(raw) as StoredMicrosoftEmailSetupState;

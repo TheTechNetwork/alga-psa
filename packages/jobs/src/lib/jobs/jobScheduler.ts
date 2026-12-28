@@ -1,8 +1,9 @@
-import PgBoss, { Job, WorkHandler } from 'pg-boss';
+import { PgBoss, type Job } from 'pg-boss';
 import logger from '@alga-psa/core/logger';
 import { getPostgresConnection } from '@alga-psa/db';
 import { StorageService } from '@alga-psa/storage/StorageService';
 import { JobService } from '../jobService';
+import { PGBOSS_QUEUE_DEFAULTS, toPgBossQueueName } from '../pgBossQueues';
 import { JobStatus } from '../../types/job';
 
 export interface JobFilter {
@@ -37,7 +38,7 @@ export interface IJobScheduler {
   scheduleScheduledJob<T extends Record<string, unknown>>(jobName: string, runAt: Date, data: T): Promise<string | null>;
   registerJobHandler<T extends Record<string, unknown>>(jobName: string, handler: (job: Job<T>) => Promise<void>): void;
   registerGenericJobHandler<T extends Record<string, unknown>>(jobType: string, handler: (jobId: string, data: T) => Promise<void>): void;
-  getJobs(filter: JobFilter): Promise<PgBoss.Job<unknown>[]>;
+  getJobs(filter: JobFilter): Promise<Job<unknown>[]>;
 }
 
 // Dummy implementation that logs operations but doesn't actually do anything
@@ -73,7 +74,7 @@ export class DummyJobScheduler implements IJobScheduler {
     console.warn(`DummyJobScheduler: Attempted to register generic handler for job type "${jobType}"`);
   }
 
-  public async getJobs(filter: JobFilter): Promise<PgBoss.Job<unknown>[]> {
+  public async getJobs(filter: JobFilter): Promise<Job<unknown>[]> {
     console.warn('DummyJobScheduler: Attempted to get jobs with filter', filter);
     return [];
   }
@@ -96,7 +97,7 @@ export class JobScheduler implements IJobScheduler {
   // Ensure queue exists, memoized to avoid repeated creation calls
   private async ensureQueue(jobName: string): Promise<void> {
     if (!this.createdQueues.has(jobName)) {
-      await this.boss.createQueue(jobName);
+      await this.boss.createQueue(toPgBossQueueName(jobName), PGBOSS_QUEUE_DEFAULTS);
       this.createdQueues.add(jobName);
     }
   }
@@ -129,8 +130,6 @@ export class JobScheduler implements IJobScheduler {
         
         const boss = new PgBoss({
           connectionString: connectionString,
-          retryLimit: 3,
-          retryBackoff: true,
         });
 
         boss.on('error', error => {
@@ -158,7 +157,7 @@ export class JobScheduler implements IJobScheduler {
       throw new Error('tenantId is required in job data');
     }
 
-    return await this.boss.send(jobName, data);
+    return await this.boss.send(toPgBossQueueName(jobName), data);
   }
 
   public async scheduleScheduledJob<T extends Record<string, unknown>>(
@@ -172,7 +171,7 @@ export class JobScheduler implements IJobScheduler {
       throw new Error('tenantId is required in job data');
     }
 
-    return await this.boss.send(jobName, data, { startAfter: runAt });
+    return await this.boss.send(toPgBossQueueName(jobName), data, { startAfter: runAt });
   }
 
   public registerJobHandler<T extends Record<string, unknown>>(
@@ -182,14 +181,21 @@ export class JobScheduler implements IJobScheduler {
     this.handlers.set(jobName, async (job: Job<Record<string, unknown>>) => {
       await handler(job as Job<T>);
     });
-    void this.boss.work<T>(jobName, async (jobs) => {
-      const handler = this.handlers.get(jobName);
-      if (handler) {
-        // Process each job in the array
-        for (const job of jobs) {
-          await handler(job);
+    const startWorker = async () => {
+      // A worker on a missing queue reports an error on every poll.
+      await this.ensureQueue(jobName);
+      await this.boss.work<T>(toPgBossQueueName(jobName), async (jobs) => {
+        const handler = this.handlers.get(jobName);
+        if (handler) {
+          // Process each job in the array
+          for (const job of jobs) {
+            await handler(job);
+          }
         }
-      }
+      });
+    };
+    startWorker().catch((error) => {
+      console.error(`Failed to start the worker for ${jobName}:`, error);
     });
   }
 
@@ -222,9 +228,9 @@ export class JobScheduler implements IJobScheduler {
     });
   }
 
-  public async getJobs(filter: JobFilter): Promise<PgBoss.Job<unknown>[]> {
+  public async getJobs(filter: JobFilter): Promise<Job<unknown>[]> {
     const state = filter.state || 'active';
-    const jobs = await this.boss.fetch(state);
+    const jobs = (await this.boss.getQueue(state)) ? await this.boss.fetch(state) : [];
 
     const filteredJobs = (jobs || [])
       .slice(filter.offset || 0, (filter.offset || 0) + (filter.limit || 100))

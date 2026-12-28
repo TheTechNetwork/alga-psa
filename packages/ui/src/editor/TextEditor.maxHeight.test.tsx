@@ -13,7 +13,7 @@ vi.mock('@blocknote/react', async (importOriginal) => ({
     _tiptapEditor: { view: null },
   }),
   SuggestionMenuController: () => null,
-  GridSuggestionMenuController: () => null,
+  EmojiPickerController: () => null,
 }));
 vi.mock('@blocknote/mantine', () => ({
   BlockNoteView: () => <div data-testid="blocknote-view" />,

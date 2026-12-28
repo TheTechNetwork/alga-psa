@@ -152,7 +152,7 @@ export function registerNativeAccessTests(provision: (
       title: 'Foreign ticket', ticket_number: 'FOREIGN-1', client_id: (await tenantDb(db, operation.tenant).table('clients').first()).client_id, board_id: operation.escalation_board_id });
   });
 
-  describe.sequential('fresh customer native access through real authentication', () => {
+  describe('fresh customer native access through real authentication', () => {
     it('refuses ticket actions and controller reads until acceptance, then reads only customer tickets', async () => {
       const { getTicketById } = await import('../../../../../../packages/tickets/src/actions/ticketActions');
       const { acceptCustomerCoManagedRelationship, getCoManagedPasswordStatus } = await import('../../../../../../server/src/lib/actions/coManagedAcceptanceActions');

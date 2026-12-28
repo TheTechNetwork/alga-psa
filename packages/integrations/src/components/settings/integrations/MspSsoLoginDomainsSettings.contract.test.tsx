@@ -5,7 +5,7 @@ import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 
 const listMspSsoDomainClaimsMock = vi.hoisted(() => vi.fn());
 const verifyMspSsoDomainClaimOwnershipMock = vi.hoisted(() => vi.fn());

@@ -1,4 +1,4 @@
-const PgBoss = require('pg-boss');
+const { PgBoss } = require('pg-boss');
 
 exports.up = async function(knex) {
   /*await knex.raw('CREATE EXTENSION IF NOT EXISTS pgcrypto'); */

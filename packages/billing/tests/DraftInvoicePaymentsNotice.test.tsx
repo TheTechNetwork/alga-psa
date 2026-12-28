@@ -2,7 +2,7 @@
 import React from 'react';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 
 // T006 (alga-2026-0003329)
 const mocks = vi.hoisted(() => ({ getInvoicePaymentSummary: vi.fn() }));

@@ -58,7 +58,7 @@ describe('ChatStreamService gateway attribution', () => {
       402,
       { code: 'out_of_credits' },
       undefined,
-      {},
+      new Headers(),
     ));
     const { ChatStreamService } = await import('@ee/services/chatStreamService');
     const request = {

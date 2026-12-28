@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import archiver from 'archiver';
+import { ZipArchive } from 'archiver';
 import sharp from 'sharp';
 import path from 'path';
 import fs from 'fs/promises';
@@ -88,7 +88,7 @@ export async function GET(): Promise<Response> {
   const chunks: Buffer[] = [];
 
   await new Promise<void>((resolve, reject) => {
-    const archive = archiver('zip', { zlib: { level: 9 } });
+    const archive = new ZipArchive({ zlib: { level: 9 } });
 
     archive.on('data', (chunk: Buffer) => chunks.push(chunk));
     archive.on('end', () => resolve());

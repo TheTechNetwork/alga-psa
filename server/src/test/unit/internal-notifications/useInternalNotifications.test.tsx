@@ -21,10 +21,9 @@ import { SessionContext } from 'next-auth/react';
 
 vi.mock('@hocuspocus/provider', () => ({ HocuspocusProvider: class {
   options: any;
-  configuration = { websocketProvider: { destroy: vi.fn() } };
   constructor(options: any) { this.options = options; mocks.providers.push(this); }
   connect() { this.options.onAuthenticated(); }
-  destroy() { this.options.onDisconnect(); }
+  destroy = vi.fn(() => this.options.onDisconnect());
 } }));
 import { useInternalNotifications } from '../../../../../packages/notifications/src/hooks/useInternalNotifications';
 const tenant = 'home-tenant', userId = 'home-user';
@@ -53,9 +52,9 @@ it('uses authenticated signal rooms and ignores all Yjs notification content and
   await waitFor(() => expect(result.current.isConnected).toBe(true));
   const provider = mocks.providers[0];
   expect(provider.options.name).toBe(`notification-signals:${tenant}:${userId}`);
-  expect(provider.options.parameters).toEqual({ token: 'signed-token' });
+  expect(provider.options.url).toBe('ws://localhost:1234?token=signed-token');
   // The server requires an Auth protocol message, which the provider only
-  // sends when the `token` option (not just the URL parameter) is set.
+  // fills when the `token` option (not just the URL parameter) is set.
   expect(provider.options.token).toBe('signed-token');
   expect(provider.options.document.getMap('notifications').get('data')).toBeUndefined();
   act(() => {
@@ -70,7 +69,7 @@ it('uses authenticated signal rooms and ignores all Yjs notification content and
   await act(async () => { provider.options.onStateless({ payload: JSON.stringify({ type: 'notifications.changed', notification: { message: 'Untrusted body' } }) }); });
   expect(result.current.notifications[0].message).toBe('Reauthorized after signal');
   unmount();
-  expect(provider.configuration.websocketProvider.destroy).toHaveBeenCalledOnce();
+  expect(provider.destroy).toHaveBeenCalledOnce();
 });
 
 it('ring-only instances (enableInbox: false) never read the inbox, even on a changed signal or while disconnected', async () => {
@@ -105,7 +104,7 @@ it('rotates the token about 15s before it expires (~285s for a 300s token) and r
     mocks.fetch.mockResolvedValue({ ok: true, json: async () => ({ token: 't2', tenant, userId, sessionId, expiresAt: Date.now() + 300000, expiresInMs: 300000 }) });
     await act(async () => { await vi.advanceTimersByTimeAsync(3_000); });
     await waitFor(() => expect(mocks.fetch).toHaveBeenCalledTimes(2));
-    await waitFor(() => expect(mocks.providers.at(-1).options.parameters).toEqual({ token: 't2' }));
+    await waitFor(() => expect(mocks.providers.at(-1).options.url).toBe('ws://localhost:1234?token=t2'));
     // Rotated providers must carry the new token in the Auth option too.
     expect(mocks.providers.at(-1).options.token).toBe('t2');
   } finally { vi.useRealTimers(); }
@@ -128,7 +127,7 @@ it.each([
     mocks.fetch.mockResolvedValue({ ok: true, json: async () => ({ token: 't2', tenant, userId, sessionId, expiresAt: serverEpoch + 300000, expiresInMs: 300000 }) });
     await act(async () => { await vi.advanceTimersByTimeAsync(3_000); });
     await waitFor(() => expect(mocks.fetch).toHaveBeenCalledTimes(2));
-    await waitFor(() => expect(mocks.providers.at(-1).options.parameters).toEqual({ token: 't2' }));
+    await waitFor(() => expect(mocks.providers.at(-1).options.url).toBe('ws://localhost:1234?token=t2'));
   } finally { vi.useRealTimers(); }
 });
 
@@ -231,7 +230,7 @@ it('shares one token request and one socket between the bell and the ring-only i
   await act(async () => { mocks.providers[0].options.onStateless({ payload: JSON.stringify({ type: 'telephony.incoming_call', entry: { event: 'ringing', call, receivedAt: new Date().toISOString() } }) }); });
   expect(ring.result.current.incomingCalls[0]).toMatchObject({ state: 'ringing', call });
 
-  const socket = mocks.providers[0].configuration.websocketProvider.destroy;
+  const socket = mocks.providers[0].destroy;
   bell.unmount();
   expect(socket).not.toHaveBeenCalled();
   ring.unmount();

@@ -23,7 +23,7 @@ describe('write origin on the event bus', () => {
         return '1-0';
       },
       xAck: async () => 1, xGroupCreate: async () => undefined,
-      sIsMember: async () => false, sAdd: async () => 1, expire: async () => 1,
+      sIsMember: async () => 0, sAdd: async () => 1, expire: async () => 1,
     });
     vi.doMock('redis', () => ({ createClient: () => redis }));
     const { EventBus } = await import('./eventBus');

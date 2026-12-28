@@ -291,6 +291,7 @@ const nextConfig = {
       '@alga-psa/jobs/components': '../packages/jobs/src/components',
       '@alga-psa/jobs/fanout': '../packages/jobs/src/lib/fanout',
       '@alga-psa/jobs/lib/jobDescriptors': '../packages/jobs/src/lib/jobDescriptors.ts',
+      '@alga-psa/jobs/lib/pgBossQueues': '../packages/jobs/src/lib/pgBossQueues.ts',
       '@alga-psa/jobs/runner': '../packages/jobs/src/lib/jobRunnerAccessor.ts',
       '@alga-psa/jobs/scheduler': '../packages/jobs/src/lib/jobSchedulerAccessor.ts',
       '@alga-psa/jobs/handlers': '../packages/jobs/src/lib/handlers',
@@ -706,6 +707,7 @@ const nextConfig = {
       '@alga-psa/jobs/components': path.join(__dirname, '../packages/jobs/src/components'),
       '@alga-psa/jobs/fanout': path.join(__dirname, '../packages/jobs/src/lib/fanout'),
       '@alga-psa/jobs/lib/jobDescriptors': path.join(__dirname, '../packages/jobs/src/lib/jobDescriptors.ts'),
+      '@alga-psa/jobs/lib/pgBossQueues': path.join(__dirname, '../packages/jobs/src/lib/pgBossQueues.ts'),
       '@alga-psa/jobs/runner': path.join(__dirname, '../packages/jobs/src/lib/jobRunnerAccessor.ts'),
       '@alga-psa/jobs/scheduler': path.join(__dirname, '../packages/jobs/src/lib/jobSchedulerAccessor.ts'),
       '@alga-psa/jobs/handlers': path.join(__dirname, '../packages/jobs/src/lib/handlers'),
@@ -1389,7 +1391,7 @@ const nextConfig = {
     '@opentelemetry/exporter-trace-otlp-grpc',
     '@opentelemetry/exporter-metrics-otlp-grpc',
     '@opentelemetry/sdk-metrics',
-    '@opentelemetry/sdk-trace-base',
+    '@opentelemetry/sdk-trace',
     '@opentelemetry/resources',
     '@opentelemetry/semantic-conventions',
     '@opentelemetry/api',
@@ -1409,6 +1411,9 @@ const nextConfig = {
     '@google-cloud/vertexai',
     'handlebars',
     'jsdom',
+    // Pulls in @tiptap/react, which is marked "use client" and re-exports with
+    // `export *`; webpack refuses to bundle that into server code.
+    '@blocknote/server-util',
     'monaco-editor',
     // The SDK generator transpiles with the compiler API at runtime; keep it
     // on disk so `ts.sys` can still read the default lib .d.ts files.

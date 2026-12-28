@@ -4,7 +4,7 @@ import React from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import "@testing-library/jest-dom";
+import "@testing-library/jest-dom/vitest";
 import { RequestServiceForm } from "./RequestServiceForm";
 import { CLIENT_SUBMISSION_KEY_FIELD_NAME } from "./clientSubmissionKey";
 import type { BasicFormField } from "../../lib/service-requests/formSchema";

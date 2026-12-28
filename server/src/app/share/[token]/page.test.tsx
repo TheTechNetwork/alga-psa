@@ -3,7 +3,7 @@
  */
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import React from 'react';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import { cleanup, render, screen, waitFor, fireEvent } from '@testing-library/react';
 import ShareLandingPage from './page';
 

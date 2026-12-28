@@ -8,7 +8,7 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render } from '@testing-library/react';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 
 // `t` must be referentially stable: the panel's validation effect depends on it.
 const stableT = vi.hoisted(() => (

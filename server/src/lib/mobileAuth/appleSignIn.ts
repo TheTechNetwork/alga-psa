@@ -108,7 +108,7 @@ async function fetchJwks(): Promise<AppleJwk[]> {
 }
 
 function jwkToPem(jwk: AppleJwk): string {
-  const key = crypto.createPublicKey({ key: jwk as unknown as crypto.JsonWebKey, format: 'jwk' });
+  const key = crypto.createPublicKey({ key: jwk as unknown as crypto.webcrypto.JsonWebKey, format: 'jwk' });
   return key.export({ type: 'spki', format: 'pem' }).toString();
 }
 

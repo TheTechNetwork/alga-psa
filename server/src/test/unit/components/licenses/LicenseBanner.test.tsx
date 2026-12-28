@@ -3,7 +3,7 @@
  */
 import React from 'react';
 import { act, cleanup, render, screen } from '@testing-library/react';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import LicenseBanner, { notifyLicenseStatusChanged } from '@/components/licenses/LicenseBanner';

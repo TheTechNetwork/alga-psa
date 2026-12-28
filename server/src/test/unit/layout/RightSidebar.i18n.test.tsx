@@ -3,7 +3,7 @@
  */
 import React from 'react';
 import { render, screen } from '@testing-library/react';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 // RightSidebar resolves the edition from process.env at module load, and

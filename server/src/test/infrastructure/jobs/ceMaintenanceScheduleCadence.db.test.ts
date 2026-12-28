@@ -1,9 +1,10 @@
 import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { Knex } from 'knex';
-import { parseExpression } from 'cron-parser';
+import { CronExpressionParser } from 'cron-parser';
 import { createTestDbConnection, wireLocalTestDbEnv } from '../../../../test-utils/dbConfig';
 import { registerMaintenanceJob, runMaintenanceJob } from '@alga-psa/jobs/fanout';
+import { toPgBossQueueName } from '@alga-psa/jobs/lib/pgBossQueues';
 import { resolveCeMaintenanceSchedules } from '@alga-psa/types';
 import { convergeCeMaintenanceSchedules } from 'server/src/lib/jobs/convergeCeMaintenanceSchedules';
 import { defineScheduleReminderScanJob } from 'server/src/lib/jobs/handlers/scheduleReminderScanJob';
@@ -15,16 +16,18 @@ import { defineScheduleReminderScanJob } from 'server/src/lib/jobs/handlers/sche
  */
 
 const PREFIX = 'maintenance-fanout:';
+// The same prefix as pg-boss stores it.
+const QUEUE_PREFIX = toPgBossQueueName(PREFIX);
 const BASE = 'maintenance-fanout';
 
 let db: Knex;
 const tenantId = randomUUID();
 const foreignName = `ce-cadence-test-foreign-${randomUUID()}`;
 
-const scheduleRows = () => db.withSchema('pgboss').from('schedule').where('name', 'like', `${PREFIX}%`);
+const scheduleRows = () => db.withSchema('pgboss').from('schedule').where('name', 'like', `${QUEUE_PREFIX}%`);
 
 function fires(cron: string, tz: string, start: string, end: string): number {
-  const it = parseExpression(cron, { tz, currentDate: new Date(new Date(start).getTime() - 1), endDate: new Date(end) });
+  const it = CronExpressionParser.parse(cron, { tz, currentDate: new Date(new Date(start).getTime() - 1), endDate: new Date(end) });
   let n = 0;
   for (;;) {
     try { if (it.next().getTime() >= new Date(end).getTime()) break; n += 1; } catch { break; }
@@ -51,14 +54,13 @@ describe('CE maintenance fan-out durable pg-boss schedules', () => {
 
   afterAll(async () => {
     try {
-      await db?.withSchema('pgboss').from('schedule').where('name', 'like', `${PREFIX}%`).delete();
-      await db?.withSchema('pgboss').from('job').where('name', 'like', `${PREFIX}%`).delete();
-      await db?.withSchema('pgboss').from('archive').where('name', 'like', `${PREFIX}%`).delete();
+      await db?.withSchema('pgboss').from('schedule').where('name', 'like', `${QUEUE_PREFIX}%`).delete();
+      await db?.withSchema('pgboss').from('job').where('name', 'like', `${QUEUE_PREFIX}%`).delete();
       await db?.withSchema('pgboss').from('schedule').where({ name: foreignName }).delete();
       await db?.withSchema('pgboss').from('job').where({ name: foreignName }).delete();
       // pgboss.delete_queue drops the queue row and its job partitions.
       const queues = await db.withSchema('pgboss').from('queue')
-        .where((q) => q.where('name', 'like', `${PREFIX}%`).orWhere({ name: foreignName }))
+        .where((q) => q.where('name', 'like', `${QUEUE_PREFIX}%`).orWhere({ name: foreignName }))
         .select('name');
       for (const { name } of queues) {
         await db.raw('SELECT pgboss.delete_queue(?)', [name]);
@@ -104,7 +106,7 @@ describe('CE maintenance fan-out durable pg-boss schedules', () => {
     const rows = await scheduleRows();
     expect(rows).toHaveLength(catalog.length);
     expect(new Set(rows.map((r: any) => r.name)).size).toBe(catalog.length);
-    const byName = (n: string) => rows.find((r: any) => r.name === `${PREFIX}${n}`);
+    const byName = (n: string) => rows.find((r: any) => r.name === `${QUEUE_PREFIX}${n}`);
     expect(byName('auto-close-tickets')).toMatchObject({ cron: '*/15 * * * *', timezone: 'UTC' });
     expect(byName('sla-timer')).toMatchObject({ cron: '*/5 * * * *', timezone: 'UTC' });
     expect(byName('schedule-reminder-scan')).toMatchObject({
@@ -113,7 +115,7 @@ describe('CE maintenance fan-out durable pg-boss schedules', () => {
     expect(runner.hasHandler(`${PREFIX}schedule-reminder-scan`)).toBe(true);
 
     // 2. Queue policy and worker registration.
-    const queue = await db.withSchema('pgboss').from('queue').where({ name: `${PREFIX}sla-timer` }).first();
+    const queue = await db.withSchema('pgboss').from('queue').where({ name: `${QUEUE_PREFIX}sla-timer` }).first();
     expect(queue?.policy).toBe('stately');
     expect(runner.hasHandler(`${PREFIX}sla-timer`)).toBe(true);
 
@@ -132,7 +134,7 @@ describe('CE maintenance fan-out durable pg-boss schedules', () => {
     // 5. Successive deliveries to each queue fan out to the tenant every time.
     for (const name of ['sla-timer', 'auto-close-tickets']) {
       for (let i = 1; i <= 2; i += 1) {
-        await runner.getBoss().send(`${PREFIX}${name}`, { jobName: name });
+        await runner.getBoss().send(`${QUEUE_PREFIX}${name}`, { jobName: name });
         const ok = await waitFor(async () => (
           delivered.filter((d) => d === name).length >= i && seen[name].filter((run) => run.includes(tenantId)).length >= i ? true : undefined
         ));
@@ -141,13 +143,13 @@ describe('CE maintenance fan-out durable pg-boss schedules', () => {
     }
 
     // 6. Stale maintenance-fanout:* schedules are removed; foreign names are untouched.
-    await runner.getBoss().createQueue(`${PREFIX}obsolete`);
-    await runner.getBoss().schedule(`${PREFIX}obsolete`, '0 3 * * *', {}, { tz: 'UTC' });
-    expect(await db.withSchema('pgboss').from('schedule').where({ name: `${PREFIX}obsolete` })).toHaveLength(1);
+    await runner.getBoss().createQueue(`${QUEUE_PREFIX}obsolete`);
+    await runner.getBoss().schedule(`${QUEUE_PREFIX}obsolete`, '0 3 * * *', {}, { tz: 'UTC' });
+    expect(await db.withSchema('pgboss').from('schedule').where({ name: `${QUEUE_PREFIX}obsolete` })).toHaveLength(1);
     await runner.getBoss().createQueue(foreignName);
     await runner.getBoss().schedule(foreignName, '0 3 * * *', {}, { tz: 'UTC' });
     await convergeCeMaintenanceSchedules(runner, {});
-    expect(await db.withSchema('pgboss').from('schedule').where({ name: `${PREFIX}obsolete` })).toHaveLength(0);
+    expect(await db.withSchema('pgboss').from('schedule').where({ name: `${QUEUE_PREFIX}obsolete` })).toHaveLength(0);
     expect(await db.withSchema('pgboss').from('schedule').where({ name: foreignName })).toHaveLength(1);
     await runner.getBoss().unschedule(foreignName);
     expect(await scheduleRows()).toHaveLength(catalog.length);
@@ -161,7 +163,7 @@ describe('CE maintenance fan-out durable pg-boss schedules', () => {
     await convergeCeMaintenanceSchedules(runner, {});
     expect(await scheduleRows()).toHaveLength(catalog.length);
     const before = delivered.length;
-    await runner.getBoss().send(`${PREFIX}sla-timer`, { jobName: 'sla-timer' });
+    await runner.getBoss().send(`${QUEUE_PREFIX}sla-timer`, { jobName: 'sla-timer' });
     const after = await waitFor(async () => (delivered.length > before ? true : undefined));
     expect(after, 'delivery after restart did not arrive').toBe(true);
 

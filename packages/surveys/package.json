@@ -38,7 +38,7 @@
     "@alga-psa/validation": "*",
     "@alga-psa/workflow-streams": "*",
     "@alga-psa/workflows": "*",
-    "lucide-react": "^0.428.0",
+    "lucide-react": "^1.96.0",
     "zod": "^4.6.7"
   },
   "peerDependencies": {
@@ -46,7 +46,7 @@
     "react-dom": "^18.0.0 || ^19.0.0"
   },
   "devDependencies": {
-    "typescript": "^5.3.0",
-    "tsup": "^8.0.0"
+    "typescript": "^6.0.3",
+    "tsup": "^9.0.0"
   }
 }

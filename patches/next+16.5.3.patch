@@ -1,9 +1,9 @@
 diff --git a/node_modules/next/dist/esm/server/load-manifest.external.js b/node_modules/next/dist/esm/server/load-manifest.external.js
-index 82685df..4efcfbe 100644
+index ba2839d..25e1a5a 100644
 --- a/node_modules/next/dist/esm/server/load-manifest.external.js
 +++ b/node_modules/next/dist/esm/server/load-manifest.external.js
 @@ -3,6 +3,32 @@ import { readFileSync } from 'fs';
- import { runInNewContext } from 'vm';
+ import { compileFunction } from 'vm';
  import { deepFreeze } from '../shared/lib/deep-freeze';
  const sharedCache = new Map();
 +// PATCH(alga-psa): expand action manifests whose duplicated worker moduleIds were interned
@@ -45,7 +45,7 @@ index 82685df..4efcfbe 100644
          if (shouldCache) {
              manifest = deepFreeze(manifest);
 diff --git a/node_modules/next/dist/esm/server/route-modules/route-module.js b/node_modules/next/dist/esm/server/route-modules/route-module.js
-index 00779f4..cd8e214 100644
+index 912b1d4..e02fe19 100644
 --- a/node_modules/next/dist/esm/server/route-modules/route-module.js
 +++ b/node_modules/next/dist/esm/server/route-modules/route-module.js
 @@ -92,6 +92,30 @@ const dynamicImportEsmDefault = (id)=>import(/* webpackIgnore: true */ /* turbop
@@ -78,8 +78,8 @@ index 00779f4..cd8e214 100644
 +            };
              result = {
                  buildId: process.env.__NEXT_BUILD_ID || '',
-                 buildManifest: self.__BUILD_MANIFEST,
-@@ -123,7 +147,7 @@ const dynamicImportEsmDefault = (id)=>import(/* webpackIgnore: true */ /* turbop
+                 // TODO(as-any): pre-existing cast, not yet reviewed
+@@ -131,7 +155,7 @@ const dynamicImportEsmDefault = (id)=>import(/* webpackIgnore: true */ /* turbop
                  },
                  serverFilesManifest: self.__SERVER_FILES_MANIFEST,
                  clientReferenceManifest: (_self___RSC_MANIFEST = self.__RSC_MANIFEST) == null ? void 0 : _self___RSC_MANIFEST[srcPage],
@@ -89,7 +89,7 @@ index 00779f4..cd8e214 100644
                  dynamicCssManifest: maybeJSONParse(self.__DYNAMIC_CSS_MANIFEST),
                  // Edge pages are always dynamic so prefetch inlining hints
 diff --git a/node_modules/next/dist/esm/shared/lib/turbopack/manifest-loader.js b/node_modules/next/dist/esm/shared/lib/turbopack/manifest-loader.js
-index ace551c..4c08186 100644
+index f8e8555..a6d2842 100644
 --- a/node_modules/next/dist/esm/shared/lib/turbopack/manifest-loader.js
 +++ b/node_modules/next/dist/esm/shared/lib/turbopack/manifest-loader.js
 @@ -40,6 +40,53 @@ function readPartialManifestContent(distDir, name, pageName, type = 'pages') {
@@ -146,7 +146,7 @@ index ace551c..4c08186 100644
  /// Helper class that stores a map of manifests and tracks if they have changed
  /// since the last time they were written to disk. This is used to avoid
  /// unnecessary writes to disk.
-@@ -154,7 +201,11 @@ export class TurbopackManifestLoader {
+@@ -167,7 +214,11 @@ export class TurbopackManifestLoader {
          const actionManifest = this.mergeActionManifests(this.actionManifests.values());
          const actionManifestJsonPath = join(this.distDir, 'server', `${SERVER_REFERENCE_MANIFEST}.json`);
          const actionManifestJsPath = join(this.distDir, 'server', `${SERVER_REFERENCE_MANIFEST}.js`);
@@ -160,7 +160,7 @@ index ace551c..4c08186 100644
          this.pendingCacheDeletes.push(actionManifestJsPath);
          writeFileAtomic(actionManifestJsonPath, json);
 diff --git a/node_modules/next/dist/server/load-manifest.external.js b/node_modules/next/dist/server/load-manifest.external.js
-index f6cc72a..5524d4f 100644
+index 8fdf463..1832fbf 100644
 --- a/node_modules/next/dist/server/load-manifest.external.js
 +++ b/node_modules/next/dist/server/load-manifest.external.js
 @@ -37,6 +37,32 @@ const _fs = require("fs");
@@ -206,7 +206,7 @@ index f6cc72a..5524d4f 100644
          if (shouldCache) {
              manifest = (0, _deepfreeze.deepFreeze)(manifest);
 diff --git a/node_modules/next/dist/server/route-modules/route-module.js b/node_modules/next/dist/server/route-modules/route-module.js
-index b382645..d15bc4d 100644
+index e49bae6..9416424 100644
 --- a/node_modules/next/dist/server/route-modules/route-module.js
 +++ b/node_modules/next/dist/server/route-modules/route-module.js
 @@ -104,6 +104,30 @@ class RouteModule {
@@ -239,8 +239,8 @@ index b382645..d15bc4d 100644
 +            };
              result = {
                  buildId: process.env.__NEXT_BUILD_ID || '',
-                 buildManifest: self.__BUILD_MANIFEST,
-@@ -135,7 +159,7 @@ class RouteModule {
+                 // TODO(as-any): pre-existing cast, not yet reviewed
+@@ -143,7 +167,7 @@ class RouteModule {
                  },
                  serverFilesManifest: self.__SERVER_FILES_MANIFEST,
                  clientReferenceManifest: (_self___RSC_MANIFEST = self.__RSC_MANIFEST) == null ? void 0 : _self___RSC_MANIFEST[srcPage],
@@ -250,7 +250,7 @@ index b382645..d15bc4d 100644
                  dynamicCssManifest: maybeJSONParse(self.__DYNAMIC_CSS_MANIFEST),
                  // Edge pages are always dynamic so prefetch inlining hints
 diff --git a/node_modules/next/dist/shared/lib/turbopack/manifest-loader.js b/node_modules/next/dist/shared/lib/turbopack/manifest-loader.js
-index 5f2bb4e..15ff124 100644
+index 1ec87ac..fa5f4b8 100644
 --- a/node_modules/next/dist/shared/lib/turbopack/manifest-loader.js
 +++ b/node_modules/next/dist/shared/lib/turbopack/manifest-loader.js
 @@ -50,6 +50,53 @@ function readPartialManifestContent(distDir, name, pageName, type = 'pages') {
@@ -307,7 +307,7 @@ index 5f2bb4e..15ff124 100644
  /// Helper class that stores a map of manifests and tracks if they have changed
  /// since the last time they were written to disk. This is used to avoid
  /// unnecessary writes to disk.
-@@ -164,7 +211,14 @@ class TurbopackManifestLoader {
+@@ -177,7 +224,14 @@ class TurbopackManifestLoader {
          const actionManifest = this.mergeActionManifests(this.actionManifests.values());
          const actionManifestJsonPath = (0, _path.join)(this.distDir, 'server', `${_constants.SERVER_REFERENCE_MANIFEST}.json`);
          const actionManifestJsPath = (0, _path.join)(this.distDir, 'server', `${_constants.SERVER_REFERENCE_MANIFEST}.js`);

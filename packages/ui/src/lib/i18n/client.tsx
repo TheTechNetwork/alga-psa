@@ -5,7 +5,7 @@
 'use client';
 
 import { createContext, useContext, useState, useEffect, useMemo, ReactNode } from 'react';
-import i18next from 'i18next';
+import i18next, { type i18n as I18nInstance, type TFunction } from 'i18next';
 import { I18nextProvider, initReactI18next, useTranslation as useI18nextTranslation } from 'react-i18next';
 import HttpBackend from 'i18next-http-backend';
 import { getCookie, setCookie } from 'cookies-next';
@@ -502,10 +502,25 @@ export function useOptionalI18n() {
 }
 
 /**
+ * i18next's own signatures plus the plain form that helpers take as a
+ * parameter: i18next only accepts an options object that is certain to be there.
+ */
+export type TranslateFunction = TFunction<any> & {
+  (key: string, options?: Record<string, unknown>): string;
+  (key: string, defaultValue: string, options?: Record<string, unknown>): string;
+};
+
+type TranslationResult = [t: TranslateFunction, i18n: I18nInstance, ready: boolean] & {
+  t: TranslateFunction;
+  i18n: I18nInstance;
+  ready: boolean;
+};
+
+/**
  * Hook for translations (wrapper around react-i18next)
  */
-export function useTranslation(namespace?: string | string[], options?: any) {
-  const result = useI18nextTranslation(namespace as any, options);
+export function useTranslation(namespace?: string | string[], options?: any): TranslationResult {
+  const result = useI18nextTranslation(namespace as any, options) as unknown as TranslationResult;
   const { t, i18n } = result as { t: (...args: any[]) => unknown; i18n?: { isInitialized?: boolean } };
 
   // Until the instance is initialised (server render, first client paint),
@@ -526,7 +541,7 @@ export function useTranslation(namespace?: string | string[], options?: any) {
   // react-i18next's result is an [t, i18n, ready] tuple that also exposes the
   // same fields by name; keep both shapes.
   const wrapped = [preInitT, ...(Array.isArray(result) ? result.slice(1) : [i18n, (result as any).ready])] as any;
-  return Object.assign(wrapped, result, { t: preInitT }) as typeof result;
+  return Object.assign(wrapped, result, { t: preInitT }) as TranslationResult;
 }
 
 /**
@@ -668,11 +683,11 @@ export function translate(
 ): string {
   // Before i18next.init() resolves (no provider mounted yet, or a standalone
   // consumer that never mounts one — an extension sandbox, a unit test),
-  // i18next.t() returns undefined outright instead of honoring defaultValue
+  // i18next.t() returns an empty string outright instead of honoring defaultValue
   // the way the hook-based `t()` does. Fall back explicitly so callers outside
   // a React tree get the same defaultValue guarantee documented above.
   const result = i18next.t(key, { ns: namespace, ...(options ?? {}) }) as string | undefined;
-  if (result !== undefined) return result;
+  if (result || (result === '' && i18next.isInitialized)) return result;
   const fallback = (options as { defaultValue?: string } | undefined)?.defaultValue;
   return fallback ?? key;
 }

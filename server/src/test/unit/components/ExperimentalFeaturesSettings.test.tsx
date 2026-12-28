@@ -3,7 +3,7 @@
  */
 import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { UIStateProvider } from '@alga-psa/ui/ui-reflection/UIStateContext';
 import { toast } from 'react-hot-toast';

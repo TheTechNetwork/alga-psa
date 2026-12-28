@@ -2,7 +2,7 @@
 import type { CsvDocument } from '@alga-psa/ui/lib/csv';
 import type { ReportingActionError } from '@alga-psa/reporting/actions/report-actions/reportingActionErrors';
 import { inclusiveDayCount } from '@alga-psa/reporting/actions/reportRange';
-import type { ReportRunContext, ReportRunResult } from '@alga-psa/reporting/lib/schedulable/runtime';
+import type { ReportRunContext, ReportRunResult, Translate } from '@alga-psa/reporting/lib/schedulable/runtime';
 import { reportActionRefusal } from '@alga-psa/reporting/lib/schedulable/actionRefusal';
 import { reportDocumentHeader } from '@alga-psa/reporting/lib/schedulable/header';
 import type { HostedReportId } from '@alga-psa/reporting/lib/schedulable/catalog';
@@ -22,7 +22,7 @@ function payload<T>(value: T | ReportingActionError): T {
 
 async function translator(context: ReportRunContext, namespace: string) {
   const { getServerTranslation } = await import('@alga-psa/ui/lib/i18n/serverOnly');
-  return (await getServerTranslation(context.locale, namespace)).t;
+  return (await getServerTranslation(context.locale, namespace)).t as unknown as Translate;
 }
 
 async function documentFor(id: HostedReportId, c: ReportRunContext): Promise<HostedReportDocument> {

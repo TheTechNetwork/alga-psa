@@ -8,14 +8,14 @@ export const plugin = 'build/webpack/plugins/next-trace-entrypoints-plugin.js';
 export const collector = 'build/collect-build-traces.js';
 const inputs = {
   [plugin]: '5c66b8c1b0046fd4dac2ce5580776c1c62c3579a0cb73780a7eeef9ce87640f9',
-  [collector]: 'bb009f03e0137f8aa3c27066b977b905003f686bad309220d78058d77ff9e5ae',
-  'build/index.js': '703b238e7059508ee0a952c5de4242e02affcae8ab2a14b2bbb04c2398779a2d',
-  'compiled/@vercel/nft/index.js': 'e436d398b2263fb87a2d8ee3d9dab8db2544c684ba9bc1c0d4ab4e67acbab207',
-  'compiled/webpack/bundle5.js': '1a8627c55931e3486fc71af9cf2d7de1f0ccf34d6011607fe05ed5404f3b77b9',
+  [collector]: '36bdde55826375f9660096266a7b7185df99fc3b67dc885b29ed5cf721f47931',
+  'build/index.js': '2588186439180a57f5de79969de1bb0c6c8673c53e1e5e42bb288eab928d6b7f',
+  'compiled/@vercel/nft/index.js': 'a6352032f602e963f48d8e1b08be6229aacfacbdfe9a781df49696963069f096',
+  'compiled/webpack/bundle5.js': '160783052de1415ab5d77c32a810173df55a5e0de2e0ec0c594b2728b9b33516',
 };
 const outputs = {
   [plugin]: 'aff6238ebf0fe79087b5ed76d33e0b84b48706e5e072fe964e30d59631fd1a4c',
-  [collector]: '499c7b2606f88c10a18465460d2d6f96dfab572d3116daa48e04284f3cf2a87e',
+  [collector]: '1e4c7a280d4424ed116cd1b5b6e80be2b37951ec88cafb8e0384e745522b0695',
 };
 const digest = bytes => createHash('sha256').update(bytes).digest('hex');
 const dist = 'node_modules/next/dist';
@@ -25,9 +25,9 @@ const dist = 'node_modules/next/dist';
 // while applying or verifying a patch.
 export function prepare(root) {
   const version = JSON.parse(readFileSync(join(root, 'node_modules/next/package.json'))).version;
-  if (version !== '16.4.6') return null;
-  const patch = readFileSync(new URL('./16.4.6.patch', import.meta.url));
-  if (digest(patch) !== '70594e497db858531bdf7f08dec582a01ead399737b16ca5251750f5b8887cc7') {
+  if (version !== '16.5.3') return null;
+  const patch = readFileSync(new URL('./16.5.3.patch', import.meta.url));
+  if (digest(patch) !== '2a19379c3a7488258929a910cd925c1ea90b5ba88ce531a3a0070e0b3eae75b5') {
     throw new Error('Unverified Next trace patch');
   }
   const scratch = mkdtempSync(join(tmpdir(), 'next-tracing-'));

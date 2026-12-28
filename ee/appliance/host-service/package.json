@@ -4,8 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "dependencies": {
-    "@kubernetes/client-node": "1.4.0",
-    "ws": "8.21.0"
+    "@kubernetes/client-node": "2.0.3",
+    "ws": "8.23.4"
   },
   "overrides": {
     "ip-address": ">=10.3.1",

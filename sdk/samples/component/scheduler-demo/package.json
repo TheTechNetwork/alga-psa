@@ -17,16 +17,16 @@
     "@alga-psa/extension-iframe-sdk": "^0.1.0",
     "@alga-psa/ui-kit": "^0.1.0",
     "@bokuweb/zstd-wasm": "^0.0.28",
-    "react": "^19.2.4",
-    "react-dom": "^19.2.4",
-    "rimraf": "^6.0.0"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "rimraf": "^6.1.6"
   },
   "devDependencies": {
     "@alga-psa/extension-runtime": "*",
-    "@vitest/coverage-v8": "^4.1.12",
-    "esbuild": "^0.28.1",
-    "tsup": "^8.5.1",
-    "typescript": "^5.0.0",
-    "vitest": "^4.1.11"
+    "@vitest/coverage-v8": "^5.1.2",
+    "esbuild": "^0.28.2",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }

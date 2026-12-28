@@ -122,10 +122,11 @@ describe('BulkChangeStatusDialog unsaved resolution guard (real Dialog)', () => 
     expect((screen.getByLabelText('Resolution comment') as HTMLTextAreaElement).value).toBe('Replaced the switch');
   });
 
-  // Radix registers its outside-pointerdown listener in a setTimeout(0), so flush it first.
+  // Radix registers its outside-pointerdown listener in a setTimeout(0), so flush it first; it dismisses on the click.
   const clickOutside = async () => {
     await act(() => new Promise((resolve) => setTimeout(resolve, 0)));
     fireEvent.pointerDown(document.body);
+    fireEvent.click(document.body);
   };
 
   it('T5 control: an outside click closes a pristine dialog (proves jsdom drives Radix here)', async () => {

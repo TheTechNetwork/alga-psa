@@ -70,7 +70,8 @@ async function trace(root, variant, bundled) {
   assert.ok(files.includes('../../../data.json'));
   assert.equal(files.includes('../../../ui.js'), !bundled);
 
-  const calls = { stat: 0, readlink: 0 };
+  // Next 16.5 leaves readlink to nft, so only stat goes through the collector.
+  const calls = { stat: 0 };
   const shared = join(root, 'shared');
   let phase;
   const io = { ...fs };
@@ -110,7 +111,7 @@ async function trace(root, variant, bundled) {
   const worker = load(collector, variant, {
     [nft]: { nodeFileTrace }, 'fs/promises': io, './webpack/plugins/next-trace-entrypoints-plugin': mod,
   });
-  await worker.collectBuildTraces({ dir: root, config: {}, distDir, edgeRuntimeRoutes: {}, staticPages: [],
+  await worker.collectBuildTraces({ dir: root, config: { experimental: { imgOptSafeMode: { nextImage: false } } }, distDir, edgeRuntimeRoutes: {}, staticPages: [],
     nextBuildSpan: span, buildTraceContext: instance.buildTraceContext, outputFileTracingRoot: root });
   const traces = await Promise.all([routePath, join(distDir, 'next-server.js.nft.json'),
     join(distDir, 'next-minimal-server.js.nft.json')].map(file => fs.readFile(file, 'utf8')));
@@ -151,7 +152,7 @@ test('other Next versions keep their installed compiler and changed pinned input
   await fs.writeFile(input, 'different');
   await fs.writeFile(join(next, 'package.json'), JSON.stringify({ version: '17.0.0' }));
   assert.equal(prepare(root), null);
-  await fs.writeFile(join(next, 'package.json'), JSON.stringify({ version: '16.4.6' }));
+  await fs.writeFile(join(next, 'package.json'), JSON.stringify({ version: '16.5.3' }));
   assert.throws(() => prepare(root), /Unexpected Next compiler input/);
   assert.equal(await fs.readFile(input, 'utf8'), 'different');
 });

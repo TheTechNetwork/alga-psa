@@ -4,6 +4,8 @@ import { exportedSourceAliases } from '../scripts/lib/vitest-exported-source-ali
 
 export default defineConfig({
   test: {
+    // This package has its own lockfile; the shared cache is cleared whenever the lockfile differs.
+    fsModuleCachePath: './node_modules/.vitest-cache',
     environment: 'node',
     include: [
       'billingClients/*.test.ts',

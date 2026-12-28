@@ -1,6 +1,6 @@
 use crate::engine::debug::ExtDebugEvent;
 use once_cell::sync::OnceCell;
-use redis::{aio::ConnectionManager, Client, ErrorKind, RedisError};
+use redis::{aio::ConnectionManager, Client, ErrorKind, RedisError, ServerErrorKind};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
 use std::time::Duration;
@@ -63,10 +63,10 @@ impl RedisPublisher {
     fn is_connection_error(err: &RedisError) -> bool {
         matches!(
             err.kind(),
-            ErrorKind::IoError
-                | ErrorKind::BusyLoadingError
-                | ErrorKind::TryAgain
-                | ErrorKind::MasterDown
+            ErrorKind::Io
+                | ErrorKind::Server(ServerErrorKind::BusyLoading)
+                | ErrorKind::Server(ServerErrorKind::TryAgain)
+                | ErrorKind::Server(ServerErrorKind::MasterDown)
         ) || err.to_string().to_lowercase().contains("broken pipe")
             || err.to_string().to_lowercase().contains("connection reset")
             || err.to_string().to_lowercase().contains("connection refused")
@@ -163,7 +163,7 @@ impl RedisPublisher {
                     self.reconnect().await;
                 } else {
                     return Err(RedisError::from((
-                        ErrorKind::IoError,
+                        ErrorKind::Io,
                         "not connected to redis, waiting for backoff",
                     )));
                 }
@@ -216,7 +216,7 @@ impl RedisPublisher {
                     cmd.query_async(conn).await
                 }
                 _ => Err(RedisError::from((
-                    ErrorKind::IoError,
+                    ErrorKind::Io,
                     "not connected to redis",
                 ))),
             }

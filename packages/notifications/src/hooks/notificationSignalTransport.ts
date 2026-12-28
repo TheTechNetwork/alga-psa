@@ -1,5 +1,6 @@
 import * as Y from 'yjs';
 import { HocuspocusProvider } from '@hocuspocus/provider';
+import { withSocketParameters } from '@alga-psa/ui/editor/yjs-config';
 import { requestNotificationLiveToken } from './notificationLiveToken';
 
 const MAX_RECONNECT_DELAY = 30000;
@@ -71,10 +72,8 @@ function openTransport(
   const destroy = () => {
     const old = provider;
     provider = undefined;
+    // This provider owns its socket, so destroy() closes it too.
     old?.destroy();
-    // This provider owns its socket. Hocuspocus v2 detaches the document but
-    // leaves the socket's connection-check interval alive after destroy().
-    old?.configuration.websocketProvider.destroy();
     ydoc?.destroy();
     ydoc = undefined;
   };
@@ -116,16 +115,16 @@ function openTransport(
         setConnected(false);
         backoff();
       };
-      const next: HocuspocusProvider = new HocuspocusProvider({
-        url,
+      const configuration: ConstructorParameters<typeof HocuspocusProvider>[0] & { autoConnect: boolean } = {
+        // The signal validator re-checks ?token= per room.
+        url: withSocketParameters(url, { token: access.token }),
         name: `notification-signals:${tenant}:${userId}`,
         document: ydoc,
         // The server's onAuthenticate hook makes it wait for an Auth protocol
-        // message, which the provider only sends when `token` is set. The URL
-        // parameter stays: the signal validator re-checks ?token= per room.
+        // message, which carries `token`.
         token: access.token,
-        parameters: { token: access.token },
-        connect: false,
+        // Reaches the socket, but is missing from the provider's option types.
+        autoConnect: false,
         onAuthenticated: () => {
           if (disposed || provider !== next) return;
           delay = INITIAL_RECONNECT_DELAY;
@@ -144,7 +143,8 @@ function openTransport(
           if (!signal) return;
           for (const listener of [...listeners]) listener.onSignal(signal);
         },
-      });
+      };
+      const next: HocuspocusProvider = new HocuspocusProvider(configuration);
       provider = next;
       // Nothing in the Yjs document is trusted or read: the socket carries
       // only a request to refresh (inbox) or the transient ring.

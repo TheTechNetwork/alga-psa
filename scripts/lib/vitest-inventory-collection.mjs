@@ -30,7 +30,7 @@ export function collectVitestInventory({ root, runner, output, env = process.env
     const command = name === 'collected-tests'
       ? [fileURLToPath(new URL('./collect-vitest-cases.mjs', import.meta.url)), cli,
         runner.config, report, ...(runner.filters ?? [])]
-      : [cli, 'list', '--config', runner.config, ...(runner.filters ?? []), ...args, `--json=${report}`];
+      : [cli, 'list', '--config', runner.config, ...(runner.filters ?? []), ...args, '--staticParse=false', `--json=${report}`];
     const child = spawnSync(process.execPath, command, {
       cwd: path.resolve(root, runner.cwd), encoding: 'utf8', timeout: 300_000,
       maxBuffer: 32 * 1024 * 1024,

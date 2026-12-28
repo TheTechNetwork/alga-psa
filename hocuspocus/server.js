@@ -5,6 +5,7 @@ import { NotificationExtension } from './NotificationExtension.js'
 import { TicketUpdatesExtension } from './TicketUpdatesExtension.js'
 import { AiParticipantExtension } from './AiParticipantExtension.js'
 import { CollabPersistenceExtension } from './CollabPersistenceExtension.js'
+import { SocketCloseExtension } from './SocketCloseExtension.js'
 import { resolveDocumentAuthenticationContext, resolveDocumentConnectionContext } from './ticketChangeConnectionContext.js'
 import { parseDocumentRoom, validateDocumentRoomAccess, validateDocumentRoomToken } from './tenantValidation.js'
 
@@ -28,7 +29,7 @@ const persistenceExtension = new CollabPersistenceExtension({
     apiKey: process.env.COLLAB_PERSIST_API_KEY || '',
 })
 
-const server = Server.configure({
+const server = new Server({
     port: process.env.PORT || 1234,
     // Coalesce onStoreDocument: persist ~2s after the last edit, and force a
     // flush at most every 15s during continuous editing. Hocuspocus also fires
@@ -36,6 +37,7 @@ const server = Server.configure({
     debounce: Number(process.env.COLLAB_PERSIST_DEBOUNCE_MS || 2000),
     maxDebounce: Number(process.env.COLLAB_PERSIST_MAX_DEBOUNCE_MS || 15000),
     extensions: [
+        new SocketCloseExtension(),
         // redisExtension,
         new Redis({
             host: process.env.REDIS_HOST || 'localhost',
@@ -95,7 +97,7 @@ const server = Server.configure({
     },
     })
 
-// const server = Server.configure({
+// const server = new Server({
 //     port: 1234,
 //     extensions: [
 //       new Logger(),

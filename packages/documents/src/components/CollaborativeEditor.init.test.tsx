@@ -18,10 +18,9 @@ const mockProvider = {
   },
   on: vi.fn(),
   off: vi.fn(),
-  setConfiguration: vi.fn(),
+  configuration: { token: null as string | null, websocketProvider: { status: 'connected' } },
   connect: vi.fn(async () => undefined),
   destroy: vi.fn(),
-  status: 'connected',
   synced: true,
   hasUnsyncedChanges: false,
 };

@@ -12,7 +12,7 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 
 const usageTrackingProps: Array<Record<string, unknown>> = [];
 const liveSearchParams = { current: new URLSearchParams('tab=usage-tracking') };

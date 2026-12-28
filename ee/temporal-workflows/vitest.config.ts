@@ -42,6 +42,8 @@ export default defineConfig({
     },
   }],
   test: {
+    // This package has its own lockfile; the shared cache is cleared whenever the lockfile differs.
+    fsModuleCachePath: './node_modules/.vitest-cache',
     globals: true,
     // These suites use the server integration runner and its migrated DB.
     // worker-access spawns the compiled worker against live Temporal, Redis and

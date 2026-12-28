@@ -27,11 +27,11 @@
     "@alga-psa/migration-sdk": "*",
     "@alga-psa/migration-spec": "*",
     "exceljs": "^4.4.0",
-    "papaparse": "^5.5.3"
+    "papaparse": "^5.7.2"
   },
   "devDependencies": {
-    "@types/papaparse": "^5.3.16",
-    "typescript": "^5.7.3",
-    "vitest": "^4.1.11"
+    "@types/papaparse": "^5.5.3",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }

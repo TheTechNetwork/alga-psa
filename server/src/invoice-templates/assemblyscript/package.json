@@ -23,8 +23,7 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
-    "@assemblyscript/loader": "^0.27.36",
-    "assemblyscript": "file:../../../../assemblyscript-0.27.36.tgz"
+    "assemblyscript": "^0.28.21"
   },
   "type": "module",
   "exports": {
@@ -34,6 +33,6 @@
     }
   },
   "dependencies": {
-    "json-as": "^1.0.4"
+    "json-as": "^2.1.0"
   }
 }

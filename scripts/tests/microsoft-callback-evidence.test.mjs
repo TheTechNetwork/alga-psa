@@ -54,7 +54,7 @@ function containerFixture() {
   const input = fixture();
   input.report.sourceRevisionOrigin = 'environment';
   input.report.sourceRevisionAfter = null;
-  input.runtimeBinding = { runtimeImage: 'node:22-bookworm-slim', imageId: `sha256:${'1'.repeat(64)}`,
+  input.runtimeBinding = { runtimeImage: 'node:24-bookworm-slim', imageId: `sha256:${'1'.repeat(64)}`,
     containerImageId: `sha256:${'1'.repeat(64)}`, mountedSourceRevision: input.revision, workspaceMounted: true };
   return input;
 }

@@ -273,7 +273,7 @@ async function loadVisibleCommentRows(
   });
   const ranked = query
     .where('s.object_type', 'project_task_comment')
-    .whereRaw(acl.sql, acl.bindings)
+    .whereRaw(acl.sql, acl.bindings as Knex.RawBinding[])
     .select(
       'tk.project_id',
       's.title as task_name',

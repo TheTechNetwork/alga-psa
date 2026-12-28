@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Alert, Linking, Platform, Pressable, ScrollView, Text, View } from "react-native";
 import * as Application from "expo-application";
 import { Feather } from "@expo/vector-icons";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "../i18n/useTranslation";
 import { useNavigation } from "@react-navigation/native";
 import { getAppConfig } from "../config/appConfig";
 import { useTenantTheme, useTheme, useThemePreference } from "../ui/ThemeContext";

@@ -4,7 +4,7 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 
 import Chat from '@ee/components/chat/Chat';
 import { addMessageToChatAction } from '@ee/lib/chat-actions/chatActions';

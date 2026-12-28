@@ -1,4 +1,4 @@
-// vitest 4 forwards a worker's console output to the main process with a
+// vitest 5 forwards a worker's console output to the main process with a
 // fire-and-forget `rpc.onUserConsoleLog(...)` call. Before a fork closes, the
 // worker drains only the RPC calls that were pending when draining began, then
 // rejects whatever is still in flight. A log emitted inside that window (a timer

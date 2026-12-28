@@ -8,12 +8,16 @@
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node';
 import { resourceFromAttributes } from '@opentelemetry/resources';
-import { SemanticResourceAttributes } from '@opentelemetry/semantic-conventions';
+import {
+  ATTR_SERVICE_NAME,
+  ATTR_SERVICE_NAMESPACE,
+  ATTR_SERVICE_VERSION,
+} from '@opentelemetry/semantic-conventions';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-grpc';
 import { OTLPMetricExporter } from '@opentelemetry/exporter-metrics-otlp-grpc';
 import { Metadata } from '@grpc/grpc-js';
 import { PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics';
-import { BatchSpanProcessor } from '@opentelemetry/sdk-trace-base';
+import { BatchSpanProcessor } from '@opentelemetry/sdk-trace';
 import logger from './simple-logger';
 import { getAppVersion } from '../utils/version';
 
@@ -74,10 +78,10 @@ export async function initializeTelemetry(): Promise<void> {
 
     // Create resource with service information
     const resource = resourceFromAttributes({
-      [SemanticResourceAttributes.SERVICE_NAME]: 'alga-psa',
-      [SemanticResourceAttributes.SERVICE_VERSION]: getAppVersion(),
-      [SemanticResourceAttributes.SERVICE_NAMESPACE]: 'alga-psa',
-      [SemanticResourceAttributes.DEPLOYMENT_ENVIRONMENT]: process.env.NODE_ENV,
+      [ATTR_SERVICE_NAME]: 'alga-psa',
+      [ATTR_SERVICE_VERSION]: getAppVersion(),
+      [ATTR_SERVICE_NAMESPACE]: 'alga-psa',
+      'deployment.environment': process.env.NODE_ENV,
       'deployment.id': process.env.DEPLOYMENT_ID || 'unknown',
       environment: process.env.NODE_ENV || 'development',
     });
@@ -102,7 +106,8 @@ export async function initializeTelemetry(): Promise<void> {
     });
 
     // Create custom batch span processor
-    const batchSpanProcessor = new BatchSpanProcessor(traceExporter, {
+    const batchSpanProcessor = new BatchSpanProcessor({
+      exporter: traceExporter,
       scheduledDelayMillis: 5000,
       maxExportBatchSize: 50,
       exportTimeoutMillis: 30000,
@@ -112,11 +117,11 @@ export async function initializeTelemetry(): Promise<void> {
     // Initialize SDK
     sdk = new NodeSDK({
       resource,
-      spanProcessor: batchSpanProcessor,
-      metricReader: new PeriodicExportingMetricReader({
+      spanProcessors: [batchSpanProcessor],
+      metricReaders: [new PeriodicExportingMetricReader({
         exporter: metricExporter,
         exportIntervalMillis: 10000, // Export every 10 seconds
-      }),
+      })],
       instrumentations,
     });
 

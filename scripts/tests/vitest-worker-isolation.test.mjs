@@ -48,11 +48,12 @@ test('isolate: true gives each file a fresh worker', { timeout: 60000 }, (t) => 
 });
 
 // server/vitest.config.ts declares jsdom/node projects (extends: true). A
-// maxWorkers set in config reaches the projects and a CLI --maxWorkers cannot
-// lift it, so the config caps lanes at one worker unless VITEST_RECYCLE_FORKS=1
-// hands the worker count to the CLI (the unit shard runner's --maxWorkers=4).
+// maxWorkers set in config reaches the projects, so the config caps lanes at one
+// worker unless VITEST_RECYCLE_FORKS=1 leaves the worker count to the CLI (the
+// unit shard runner's --maxWorkers=4). A CLI --maxWorkers wins over the config
+// since Vitest 5, so DB lanes must not pass one.
 // Pin both halves: DB lanes must never parallelize, unit shards must.
-test('under projects VITEST_RECYCLE_FORKS decides whether CLI parallelism applies', { timeout: 60000 }, (t) => {
+test('under projects the config cap keeps files serial and the CLI can lift it', { timeout: 60000 }, (t) => {
   const run = fixture(t, 'alga-unit-isolation-projects-', `
     const recycleForks = process.env.VITEST_RECYCLE_FORKS === '1';
     export default { test: {
@@ -65,7 +66,7 @@ test('under projects VITEST_RECYCLE_FORKS decides whether CLI parallelism applie
     } };
   `);
   const parallel = ['--fileParallelism=true', '--maxWorkers=3'];
-  assert.deepEqual(run(parallel), { processes: 3, overlapped: false },
+  assert.deepEqual(run([]), { processes: 3, overlapped: false },
     'without VITEST_RECYCLE_FORKS the config cap must keep files serial');
   assert.deepEqual(run(['--maxWorkers=1'], { VITEST_RECYCLE_FORKS: '1' }), { processes: 3, overlapped: false });
   assert.equal(run(parallel, { VITEST_RECYCLE_FORKS: '1' }).overlapped, true,

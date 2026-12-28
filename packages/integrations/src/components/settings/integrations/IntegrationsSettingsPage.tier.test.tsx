@@ -2,7 +2,7 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import IntegrationsSettingsPage from './IntegrationsSettingsPage';
 
 const state = vi.hoisted(() => ({ category: 'providers', isEnterpriseEdition: true }));

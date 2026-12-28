@@ -155,6 +155,7 @@ describe('FixedFeeServicesStep unit rate clearing', () => {
       />,
     );
     await waitFor(() => expect(latestData.fixed_lines[0].services[0].unit_rate).toBe(10000));
+    await waitFor(() => expect(rateInput().value).toBe('100.00'));
     expect(catalogMocks.getServiceCatalogRatesForCurrency).toHaveBeenCalledTimes(1);
 
     fireEvent.change(rateInput(), { target: { value: '' } });

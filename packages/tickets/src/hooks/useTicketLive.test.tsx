@@ -38,7 +38,7 @@ function createMockProvider() {
     removeAllListeners: vi.fn(() => {
       handlers.clear();
     }),
-    setConfiguration: vi.fn(),
+    configuration: { token: undefined as string | undefined },
     on: vi.fn((event: string, handler: (payload?: any) => void) => {
       if (!handlers.has(event)) {
         handlers.set(event, new Set());
@@ -178,7 +178,7 @@ describe('useTicketLive', () => {
     });
 
     await flushAsyncWork();
-    expect(providers[0]?.setConfiguration).toHaveBeenCalledWith({ token: refreshedToken });
+    expect(providers[0]?.configuration.token).toBe(refreshedToken);
   });
 
   it('T028: transitions to unavailable when token refresh fails and stops retrying', async () => {

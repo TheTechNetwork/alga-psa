@@ -136,7 +136,7 @@ const QuoteApprovalDashboard: React.FC<QuoteApprovalDashboardProps> = ({ embedde
     }
   };
 
-  const columns: ColumnDefinition<IQuoteListItem>[] = useMemo(() => ([
+  const columns = useMemo<ColumnDefinition<IQuoteListItem>[]>(() => ([
     {
       title: t('common.columns.quoteNumber', { defaultValue: 'Quote #' }),
       dataIndex: 'display_quote_number' as const,

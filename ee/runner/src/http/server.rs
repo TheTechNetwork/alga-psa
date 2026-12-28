@@ -125,7 +125,7 @@ pub async fn run() -> anyhow::Result<()> {
         .route("/healthz", get(healthz))
         .route("/", get(root_dispatch))
         .route(
-            "/ext-ui/:extensionId/:contentHash/*path",
+            "/ext-ui/{extensionId}/{contentHash}/{*path}",
             get(crate::http::ext_ui::handle_get),
         )
         .route("/warmup", post(crate::http::ext_ui::warmup))

@@ -68,7 +68,7 @@ describe('shared board field rules module contract', () => {
     // The subpath the other three use resolves for TypeScript (tsconfig paths) and at runtime
     // (package exports), and the file it names exists.
     const paths = json('tsconfig.base.json').compilerOptions.paths as Record<string, string[]>;
-    expect(paths['@alga-psa/shared/*']).toEqual(['shared/*']);
+    expect(paths['@alga-psa/shared/*']).toEqual(['./shared/*']);
     expect(fs.existsSync(path.resolve(REPO_ROOT, RULES_MODULE))).toBe(true);
   });
 });

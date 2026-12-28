@@ -30,13 +30,13 @@
     "@alga-psa/event-bus": "*",
     "@alga-psa/telephony": "*",
     "@alga-psa/types": "*",
-    "redis": "^4.6.10"
+    "redis": "^6.4.0"
   },
   "peerDependencies": {
     "next": "^16.0.0"
   },
   "devDependencies": {
-    "tsup": "^8.0.0",
-    "typescript": "^5.4.0"
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3"
   }
 }

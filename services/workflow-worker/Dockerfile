@@ -1,4 +1,4 @@
-FROM node:22-bookworm-slim AS builder
+FROM node:24-bookworm-slim AS builder
 
 # Install required system dependencies
 RUN apt-get update && apt-get install -y \
@@ -196,7 +196,7 @@ RUN rm -rf /app/server /app/node_modules/server \
 # into a clean stage drops the intermediate layers; removing server/ source
 # reclaims ~2GB more.
 # ---------------------------------------------------------------------------
-FROM node:22-bookworm-slim AS runtime
+FROM node:24-bookworm-slim AS runtime
 
 RUN apt-get update && apt-get install -y \
     postgresql-client \

@@ -9,8 +9,6 @@ import { createTestDbConnection } from '../../../test-utils/dbConfig';
 import { createTenant, createUser } from '../../../test-utils/testDataFactory';
 import { tenantDb } from '@alga-psa/db';
 import { createServer, type Server as HttpServer } from 'node:http';
-import { createRequire } from 'node:module';
-import { pathToFileURL } from 'node:url';
 import jwt from 'jsonwebtoken';
 import type { AddressInfo } from 'node:net';
 import { NextRequest } from 'next/server';
@@ -19,7 +17,7 @@ import { POST as authorizeRoute } from '@/app/api/internal/collab/authorize/rout
 import { CollabPersistenceExtension } from '../../../../hocuspocus/CollabPersistenceExtension.js';
 import { validateDocumentRoomAccess, validateDocumentRoomToken } from '../../../../hocuspocus/tenantValidation.js';
 import { signDocumentRoomToken } from '@shared/lib/documentRoomToken';
-import type { Hocuspocus } from '../../../../hocuspocus/node_modules/@hocuspocus/server';
+import { startHocuspocusServer } from '../unit/hocuspocus/startHocuspocusServer';
 
 /**
  * Collaborative Editing — Integration Tests
@@ -477,7 +475,7 @@ describe('Collaborative Editing — Integration Tests', () => {
   });
 
   describe('Hocuspocus synchronization and persistence', () => {
-    let service: Hocuspocus;
+    let service: Awaited<ReturnType<typeof startHocuspocusServer>>;
     let persistence: CollabPersistenceExtension;
     const authentications = new Set<Promise<unknown>>();
     let http: HttpServer;
@@ -524,12 +522,8 @@ describe('Collaborative Editing — Integration Tests', () => {
       const apiBase = `http://127.0.0.1:${(http.address() as AddressInfo).port}/api/internal/collab`;
       apiUrl = `${apiBase}/persist`;
       authApiUrl = `${apiBase}/authorize`;
-      // Resolve the service's own locked server version, not a test replacement.
-      const requireService = createRequire(new URL('../../../../hocuspocus/package.json', import.meta.url));
-      const { Hocuspocus } = await import(pathToFileURL(requireService.resolve('@hocuspocus/server')).href);
       persistence = new CollabPersistenceExtension({ apiUrl, authorizationUrl: authApiUrl, apiKey: process.env.COLLAB_PERSIST_API_KEY });
-      service = new Hocuspocus({
-        address: '127.0.0.1', port: 0, quiet: true,
+      service = await startHocuspocusServer({
         debounce: 20, maxDebounce: 100,
         extensions: [persistence],
         onAuthenticate: async ({ documentName, token }: { documentName: string; token: string }) => {
@@ -550,8 +544,7 @@ describe('Collaborative Editing — Integration Tests', () => {
           });
         },
       });
-      await service.listen();
-      url = `ws://127.0.0.1:${service.address.port}`;
+      url = service.url;
       vi.stubEnv('NEXT_PUBLIC_HOCUSPOCUS_URL', url);
       vi.stubEnv('HOCUSPOCUS_INTERNAL_URL', url);
     });
@@ -564,8 +557,8 @@ describe('Collaborative Editing — Integration Tests', () => {
         for (const document of documents) document.destroy();
         providers.clear(); documents.clear();
         await tenantTable(tenantId, 'users').where({ user_id: userId }).update({ is_inactive: false });
-        await expect.poll(() => service.getConnectionsCount(), { timeout: 5000 }).toBe(0);
-        await expect.poll(() => service.getDocumentsCount(), { timeout: 5000 }).toBe(0);
+        await expect.poll(() => service.server.hocuspocus.getConnectionsCount(), { timeout: 5000 }).toBe(0);
+        await expect.poll(() => service.server.hocuspocus.getDocumentsCount(), { timeout: 5000 }).toBe(0);
         await quiesce();
         expect(transportErrors).toEqual([]);
         expect(requests.every(request => expectedStatuses.includes(request.status))).toBe(true);
@@ -589,7 +582,7 @@ describe('Collaborative Editing — Integration Tests', () => {
     }
 
     afterAll(async () => {
-      await service?.destroy();
+      await service?.server.destroy();
       if (http?.listening) await new Promise<void>((resolve, reject) => http.close(error => error ? reject(error) : resolve()));
       vi.unstubAllEnvs();
     });
@@ -599,12 +592,15 @@ describe('Collaborative Editing — Integration Tests', () => {
       const documentId = room.split(':')[2];
       const credential = credentialOverride ?? signDocumentRoomToken({ tenantId: connectingTenant, documentId, userId: principal });
       const provider = new HocuspocusProvider({
-        url, name: room, document, parameters: { tenantId: connectingTenant, userId: principal }, token: credential,
-        preserveConnection: false,
+        url: `${url}?${new URLSearchParams({ tenantId: connectingTenant, userId: principal })}`,
+        name: room, document, token: credential,
       });
       providers.add(provider);
       return { document, provider };
     }
+
+    const socketOpen = (provider: HocuspocusProvider) =>
+      provider.configuration.websocketProvider.status === 'connected';
 
     async function synced(provider: HocuspocusProvider) {
       await expect.poll(() => provider.synced, { timeout: 5000 }).toBe(true);
@@ -709,9 +705,9 @@ describe('Collaborative Editing — Integration Tests', () => {
       owner.document.getText('test').insert(0, 'Private document');
       await expect.poll(() => owner.provider.hasUnsyncedChanges).toBe(false);
       const intruder = connect(room, secondTenantId);
-      let closed = false;
-      intruder.provider.on('close', () => { closed = true; });
-      await expect.poll(() => closed, { timeout: 5000 }).toBe(true);
+      let rejected = false;
+      intruder.provider.on('authenticationFailed', () => { rejected = true; });
+      await expect.poll(() => rejected, { timeout: 5000 }).toBe(true);
       expect(intruder.provider.synced).toBe(false);
       expect(intruder.document.getText('test').toString()).toBe('');
     });
@@ -759,15 +755,15 @@ describe('Collaborative Editing — Integration Tests', () => {
       deniedWriterIds.add(secondSameTenantUserId);
       const deniedCredential = signDocumentRoomToken({ tenantId, documentId, userId: secondSameTenantUserId });
       const denied = connect(room, tenantId, userId, deniedCredential);
-      let deniedClosed = false;
-      denied.provider.on('close', () => { deniedClosed = true; });
-      await expect.poll(() => deniedClosed, { timeout: 5000 }).toBe(true);
+      let rejected = false;
+      denied.provider.on('authenticationFailed', () => { rejected = true; });
+      await expect.poll(() => rejected, { timeout: 5000 }).toBe(true);
       expect(denied.document.getXmlFragment('prosemirror').length).toBe(0);
 
       const forged = connect(room, tenantId, userId, 'forged.credential.value');
-      let forgedClosed = false;
-      forged.provider.on('close', () => { forgedClosed = true; });
-      await expect.poll(() => forgedClosed, { timeout: 5000 }).toBe(true);
+      let forgedRejected = false;
+      forged.provider.on('authenticationFailed', () => { forgedRejected = true; });
+      await expect.poll(() => forgedRejected, { timeout: 5000 }).toBe(true);
       expect(forged.document.getXmlFragment('prosemirror').length).toBe(0);
 
       write(owner.document, 'Only the authorized writer can change this room');
@@ -861,18 +857,17 @@ describe('Collaborative Editing — Integration Tests', () => {
       // Simulate a dropped socket while a refresh is in flight. The update is
       // now only in the provider's Y.Doc and must survive the credential swap.
       editor.provider.disconnect();
-      await expect.poll(() => editor.provider.isConnected).toBe(false);
+      await expect.poll(() => socketOpen(editor.provider)).toBe(false);
       write(editor.document, 'Pending edit survives credential rotation');
       expect(editor.document.getXmlFragment('prosemirror').length).toBeGreaterThan(0);
       releaseRenewal();
 
-      await expect.poll(() => tokenCalls >= 2 && editor.provider.isConnected && editor.provider.synced, { timeout: 5000 })
+      await expect.poll(() => tokenCalls >= 2 && socketOpen(editor.provider) && editor.provider.synced, { timeout: 5000 })
         .toBe(true);
       await expect.poll(() => Date.now() > firstExpiresAt, { timeout: 5000 }).toBe(true);
-      expect(editor.provider.isConnected).toBe(true);
+      expect(socketOpen(editor.provider)).toBe(true);
       expect(editor.provider.synced).toBe(true);
       expect(editor.document).toBe(originalDocument);
-      expect(editor.provider.configuration.preserveConnection).toBe(false);
       expect(tokenCalls).toBeGreaterThanOrEqual(3);
       expect(transientRenewalFailures).toBe(1);
       expect(editor.provider.configuration.token).not.toBe(firstToken);
@@ -907,9 +902,9 @@ describe('Collaborative Editing — Integration Tests', () => {
       }));
       expect(admission.status).toBe(403);
       const denied = connect(room, tenantId, userId, credential);
-      let deniedClosed = false;
-      denied.provider.on('close', () => { deniedClosed = true; });
-      await expect.poll(() => deniedClosed, { timeout: 5000 }).toBe(true);
+      let rejected = false;
+      denied.provider.on('authenticationFailed', () => { rejected = true; });
+      await expect.poll(() => rejected, { timeout: 5000 }).toBe(true);
       expect(await tenantTable(tenantId, 'document_block_content').where({ document_id: documentId }).first())
         .toMatchObject({ block_data: storedBefore.block_data, updated_at: storedBefore.updated_at });
       expect(await tenantTable(tenantId, 'documents').where({ document_id: documentId })
@@ -975,9 +970,9 @@ describe('Collaborative Editing — Integration Tests', () => {
       try {
         const room = `document:${tenantId}:${documentId}`;
         const denied = connect(room);
-        let closed = false;
-        denied.provider.on('close', () => { closed = true; });
-        await expect.poll(() => closed, { timeout: 5000 }).toBe(true);
+        let rejected = false;
+        denied.provider.on('authenticationFailed', () => { rejected = true; });
+        await expect.poll(() => rejected, { timeout: 5000 }).toBe(true);
         expect(denied.document.getXmlFragment('prosemirror').length).toBe(0);
 
         const replacement = new Y.Doc(); documents.add(replacement);

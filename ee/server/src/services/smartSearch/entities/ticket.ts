@@ -188,7 +188,7 @@ async function loadVisibleCommentRows(
     .table('app_search_index as s')
     .where('s.object_type', 'ticket_comment')
     .whereIn('s.parent_id', ticketIds)
-    .whereRaw(acl.sql, acl.bindings)
+    .whereRaw(acl.sql, acl.bindings as Knex.RawBinding[])
     .select(
       's.parent_id',
       's.body',

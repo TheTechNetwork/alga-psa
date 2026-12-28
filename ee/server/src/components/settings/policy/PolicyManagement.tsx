@@ -55,7 +55,7 @@ import {
   type AuthorizationBundleSimulationPayload,
   type AuthorizationSimulationDecision,
   type AuthorizationSimulationOption,
-} from 'ee/server/src/lib/actions/auth/authorizationBundleActions';
+} from '@ee/lib/actions/auth/authorizationBundleActions';
 import { buildResourceSections, type ResourceSection } from './policyResourceSections';
 
 const ACTION_OPTIONS = ['read', 'create', 'update', 'delete', 'approve'];

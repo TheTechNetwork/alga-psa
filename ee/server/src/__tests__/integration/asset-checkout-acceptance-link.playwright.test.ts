@@ -212,9 +212,9 @@ test.describe('Checkout acceptance link (T017)', () => {
     });
     await client.connect();
     try {
-      const entries = await client.xRange('workflow:events:global', '-', '+');
+      const entries = (await client.xRange('workflow:events:global', '-', '+')) as Array<{ message: Record<string, string> }>;
       return entries.filter((e) => {
-        const m = e.message as Record<string, string>;
+        const m = e.message;
         return m.event_type === 'CHECKOUT_ACCEPTED' && m.tenant === tenant && (m.payload_json ?? '').includes(checkoutId);
       }).length;
     } finally {

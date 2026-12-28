@@ -14,7 +14,7 @@ import {
   getUserClientPortfolioAction,
   setUserClientPortfolioAction,
   type UserClientPortfolioEntry,
-} from 'ee/server/src/lib/actions/auth/clientPortfolioActions';
+} from '@ee/lib/actions/auth/clientPortfolioActions';
 
 /**
  * The client portfolio of one MSP user: the clients they work for. A `client_portfolio` bundle rule limits the

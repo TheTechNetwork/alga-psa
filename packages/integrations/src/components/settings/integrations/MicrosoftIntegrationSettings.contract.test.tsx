@@ -7,7 +7,7 @@ import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import { MAILBOX_SETUP_ENTRY_PATH, resolveProductNavDestination } from '@alga-psa/types';
 
 const useFeatureFlagMock = vi.hoisted(() => vi.fn());

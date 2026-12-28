@@ -3,7 +3,7 @@ import React from 'react';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import { ImapProviderForm } from '../../../../../ee/server/src/components/ImapProviderForm';
 
 vi.mock('@alga-psa/ui/lib/i18n/client', () => ({

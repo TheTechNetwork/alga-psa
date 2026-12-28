@@ -7,7 +7,7 @@ const [cli, config, report, ...filters] = process.argv.slice(2);
 const { createVitest } = await import(pathToFileURL(createRequire(cli).resolve('vitest/node')).href);
 const vitest = await createVitest('test', { config, watch: false, run: true });
 try {
-  const { testModules, unhandledErrors } = await vitest.collect(filters);
+  const { testModules, unhandledErrors } = await vitest.collect(filters, { staticParse: false });
   const errors = [...unhandledErrors];
   for (const module of testModules) {
     errors.push(...module.errors());

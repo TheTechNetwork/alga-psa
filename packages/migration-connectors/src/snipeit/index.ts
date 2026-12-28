@@ -1295,10 +1295,14 @@ export async function produceSnipeItAmpFromDataset(
       const byLabel = rowName ? hardwareIdsByLabel.get(rowName.toLowerCase()) ?? null : null;
       return byLabel ? resolveHolderFields('asset', byLabel, { name: row.name }) : null;
     }
+    const byText = (ids: Map<string, string>, value: unknown) => {
+      const text = decodeSnipeItText(value as string | null | undefined);
+      return text ? ids.get(text.toLowerCase()) : undefined;
+    };
     const userId = idKey(row.user_id)
-      ?? (decodeSnipeItText(row.username) ? userIdsByUsername.get(decodeSnipeItText(row.username)!.toLowerCase()) ?? null : null)
-      ?? (decodeSnipeItText(row.email) ? userIdsByEmail.get(decodeSnipeItText(row.email)!.toLowerCase()) ?? null : null)
-      ?? (decodeSnipeItText(row.name) ? userIdsByName.get(decodeSnipeItText(row.name)!.toLowerCase()) ?? null : null);
+      ?? byText(userIdsByUsername, row.username)
+      ?? byText(userIdsByEmail, row.email)
+      ?? byText(userIdsByName, row.name);
     return userId ? resolveHolderFields('user', userId, { name: row.name, email: row.email, username: row.username }) : null;
   };
 

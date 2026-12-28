@@ -570,7 +570,7 @@ pub async fn verify_archive_sha256(
     url: &Url,
     expected_hex: &str,
 ) -> anyhow::Result<std::path::PathBuf> {
-    use rand::{distributions::Alphanumeric, Rng};
+    use rand::{distr::Alphanumeric, RngExt};
     use sha2::{Digest, Sha256};
     use tokio::fs as tfs;
     use tokio::io::AsyncWriteExt;
@@ -582,7 +582,7 @@ pub async fn verify_archive_sha256(
     let cache_root = cache_fs::ext_cache_root_from_env();
     let tmp_dir = cache_root.join("tmp");
     cache_fs::ensure_dir(&tmp_dir).await?;
-    let rand_suffix: String = rand::thread_rng()
+    let rand_suffix: String = rand::rng()
         .sample_iter(&Alphanumeric)
         .take(6)
         .map(char::from)

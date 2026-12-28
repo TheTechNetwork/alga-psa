@@ -1,4 +1,5 @@
 import { ServerBlockNoteEditor } from '@blocknote/server-util';
+import { JSDOM } from 'jsdom';
 import { splitEmbeddedNewlineBlocks } from '@alga-psa/formatting/normalizeBlocks';
 import { convertMarkdownToBlocks, type BlockNoteBlock } from './markdownToBlocks';
 
@@ -19,9 +20,36 @@ export interface HtmlToBlockNoteOptions {
 let _serverEditor: ReturnType<typeof ServerBlockNoteEditor.create> | null = null;
 function getServerEditor() {
   if (!_serverEditor) {
-    _serverEditor = ServerBlockNoteEditor.create();
+    // A process that already has a DOM (a jsdom test) must use that one.
+    _serverEditor = ServerBlockNoteEditor.create(
+      {},
+      typeof globalThis.document === 'undefined' ? new JSDOM().window.document : undefined,
+    );
   }
   return _serverEditor;
+}
+
+/**
+ * Run one BlockNote parse without leaving DOM globals behind.
+ *
+ * BlockNote defines `window` and `document` on `globalThis` for its parsers and
+ * never removes them. In a server that would turn every later
+ * `typeof window === 'undefined'` check into "this is a browser". The parsers do
+ * all their work before they return the promise, so the globals can go again
+ * right away, before anything else in the process runs.
+ */
+function parseWithTemporaryDom<T>(parse: (editor: ReturnType<typeof getServerEditor>) => Promise<T>): Promise<T> {
+  const editor = getServerEditor();
+  const hadDom = 'window' in globalThis || 'document' in globalThis;
+  try {
+    return parse(editor);
+  } finally {
+    if (!hadDom) {
+      const globals = globalThis as { window?: unknown; document?: unknown };
+      delete globals.window;
+      delete globals.document;
+    }
+  }
 }
 
 const MARKDOWN_SIGNAL_PATTERN = /^#{1,6}\s|^\*\s|^-\s|^\d+\.\s|\*\*[^*]+\*\*|\[.+\]\(.+\)|^```|^---\s*$|^>\s/m;
@@ -257,8 +285,7 @@ export async function convertHtmlToBlockNote(
     // Office-namespace elements that may appear in <body> (e.g. <o:p>, <w:Sdt>)
     .replace(/<\/?\w+:[^>]*>/g, '');
 
-  const editor = getServerEditor();
-  let blocks = await editor.tryParseHTMLToBlocks(cleanHtml) as BlockNoteBlock[];
+  let blocks = await parseWithTemporaryDom((editor) => editor.tryParseHTMLToBlocks(cleanHtml)) as BlockNoteBlock[];
 
   if (options.flattenTables) {
     blocks = flattenTableBlocks(blocks);
@@ -267,7 +294,7 @@ export async function convertHtmlToBlockNote(
   // Detect raw-markdown-in-paragraphs (Outlook wrapping markdown lines in <p>)
   const rawMarkdown = extractRawMarkdownFromBlocks(blocks as BlockNoteBlock[]);
   if (rawMarkdown) {
-    const mdBlocks = await editor.tryParseMarkdownToBlocks(rawMarkdown);
+    const mdBlocks = await parseWithTemporaryDom((editor) => editor.tryParseMarkdownToBlocks(rawMarkdown));
     if (mdBlocks.length > 0) return normalizeNewlines(mdBlocks as BlockNoteBlock[]);
   }
 
@@ -279,7 +306,6 @@ export async function convertHtmlToBlockNote(
  */
 export async function convertMarkdownToBlockNote(markdown: string): Promise<BlockNoteBlock[]> {
   if (!markdown) return [];
-  const editor = getServerEditor();
-  const blocks = await editor.tryParseMarkdownToBlocks(markdown);
+  const blocks = await parseWithTemporaryDom((editor) => editor.tryParseMarkdownToBlocks(markdown));
   return blocks as BlockNoteBlock[];
 }

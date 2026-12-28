@@ -5,7 +5,7 @@
  * Uses the same S3 client configuration as the application.
  */
 
-import { getS3Client, getBucket, headObject, getObjectStream } from 'ee/server/src/lib/storage/s3-client';
+import { getS3Client, getBucket, headObject, getObjectStream } from '@ee/lib/storage/s3-client';
 import { Readable } from 'stream';
 
 /**

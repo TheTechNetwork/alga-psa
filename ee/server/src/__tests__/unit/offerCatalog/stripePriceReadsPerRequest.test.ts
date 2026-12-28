@@ -79,7 +79,7 @@ describe('one Stripe price read per request', () => {
       return work;
     })).toEqual({ open: true, price: { unitAmount: 2500, currency: 'eur' } });
     expect(retrieve).toHaveBeenCalledTimes(1);
-    expect(retrieve).toHaveBeenCalledWith('price_db', { stripeAccount: 'acct_db' });
+    expect(retrieve).toHaveBeenCalledWith('price_db', {}, { stripeAccount: 'acct_db' });
 
     await request(() => seatTrialOfferWork(service));
     expect(retrieve).toHaveBeenCalledTimes(2); // no cross-request cache: Stripe-side changes show on the next request

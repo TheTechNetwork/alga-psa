@@ -28,10 +28,9 @@ const {
       on: vi.fn(),
       off: vi.fn(),
       destroy: vi.fn(),
-      setConfiguration: vi.fn(),
+      configuration: { token: null as string | null, websocketProvider: { status: 'connected' } },
       connect: vi.fn(async () => undefined),
       disconnect: vi.fn(),
-      status: 'connected',
       synced: true,
       hasUnsyncedChanges: false,
     },
@@ -102,7 +101,7 @@ describe('CollaborativeEditor', () => {
     ydoc = new Y.Doc();
     providerListeners = new Map();
     awarenessStates = new Map();
-    providerMock.status = 'connected';
+    providerMock.configuration.websocketProvider.status = 'connected';
     providerMock.synced = true;
     providerMock.hasUnsyncedChanges = false;
     providerMock.awareness.getStates.mockImplementation(() => awarenessStates);
@@ -125,6 +124,8 @@ describe('CollaborativeEditor', () => {
   });
 
   it('waits for a server credential before connecting', async () => {
+    let tokenAtConnect: string | null = null;
+    providerMock.connect.mockImplementationOnce(async () => { tokenAtConnect = providerMock.configuration.token; });
     let issueCredential!: (credential: { token: string; expiresAt: number }) => void;
     getDocumentRoomTokenMock.mockImplementationOnce(() => new Promise(resolve => { issueCredential = resolve; }));
     render(<CollaborativeEditor documentId="doc-1" tenantId="tenant-1" userId="user-1" userName="Editor One" />);
@@ -135,10 +136,8 @@ describe('CollaborativeEditor', () => {
       issueCredential({ token: 'server-credential', expiresAt: Date.now() + 900_000 });
     });
 
-    expect(providerMock.setConfiguration).toHaveBeenCalledWith({ token: 'server-credential' });
     expect(providerMock.connect).toHaveBeenCalledTimes(1);
-    expect(providerMock.setConfiguration.mock.invocationCallOrder.at(-1))
-      .toBeLessThan(providerMock.connect.mock.invocationCallOrder[0]);
+    expect(tokenAtConnect).toBe('server-credential');
   });
 
   it('stays disconnected when the server denies room credentials', async () => {
@@ -341,7 +340,7 @@ describe('CollaborativeEditor', () => {
   });
 
   it('renders a disconnected status when the provider disconnects', () => {
-    providerMock.status = 'disconnected';
+    providerMock.configuration.websocketProvider.status = 'disconnected';
 
     const { getByText, container } = render(
       <CollaborativeEditor

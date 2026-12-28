@@ -145,7 +145,7 @@ export class TicketUpdatesExtension {
   async connected(data) {
     if (!data.documentName?.startsWith('tenant:') || !data.documentName.endsWith(':ticket-changes')) return
     const access = data.context?.ticketChangesAccess
-    const connection = data.connectionInstance
+    const connection = data.connection
     if (!access || !connection || access.expiresAt <= Date.now()) return
     let connections = this.listConnections.get(data.documentName)
     if (!connections) { connections = new Set(); this.listConnections.set(data.documentName, connections) }
@@ -157,9 +157,9 @@ export class TicketUpdatesExtension {
     if (!data.documentName?.startsWith('tenant:') || !data.documentName.endsWith(':ticket-changes')) return
     const connections = this.listConnections.get(data.documentName)
     if (!connections) return
-    // Hocuspocus's disconnect hook supplies socketId, not connectionInstance.
+    // Hocuspocus's disconnect hook supplies socketId, not the connection.
     for (const connection of connections) {
-      if (connection !== data.connectionInstance && (!data.socketId || connection.socketId !== data.socketId)) continue
+      if (connection !== data.connection && (!data.socketId || connection.socketId !== data.socketId)) continue
       const timer = this.connectionExpiryTimers.get(connection)
       if (timer) clearTimeout(timer)
       this.connectionExpiryTimers.delete(connection)

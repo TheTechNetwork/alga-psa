@@ -29,16 +29,6 @@ process.env.DB_PORT = process.env.DB_PORT === '6432' ? '5432' : process.env.DB_P
 let mockedTenantId = '11111111-1111-1111-1111-111111111111';
 let mockedUserId = 'mock-user-id';
 import { createTestDateISO } from '../../../../../test-utils/dateUtils';
-import {
-  setupClientTaxConfiguration,
-  assignServiceTaxRate,
-  assignContractLineToClient,
-  createTestService,
-  ensureClientPlanBundlesTable,
-  unwrapInvoiceResult,
-} from '../../../../../test-utils/billingTestHelpers';
-
-process.env.DB_PORT = process.env.DB_PORT === '6432' ? '5432' : process.env.DB_PORT;
 
 
 vi.mock('@alga-psa/auth/rbac', () => ({hasPermission: vi.fn(async () => true)}));

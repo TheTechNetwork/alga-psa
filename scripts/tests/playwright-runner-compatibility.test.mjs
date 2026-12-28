@@ -35,8 +35,9 @@ for (const file of ['node-tests.yml', 'integration-tests.yml', 'e2e-fresh-instal
         const diagnostics = `${result.stdout}\n${result.stderr}`;
         assert.equal(result.status, 0, diagnostics);
         // Playwright 1.57's dependency dry-run exits zero even on unsupported
-        // systems. Require both an actual package plan and a browser download.
-        assert.match(result.stdout, /apt-get install[^\n]+lib/, diagnostics);
+        // systems. Require both a browser download and either an actual package
+        // plan or, where every package is already there, Playwright saying so.
+        assert.match(result.stdout, /apt-get install[^\n]+lib|All system dependencies are installed/, diagnostics);
         assert.match(result.stdout, /Download url:\s+https:\/\//, diagnostics);
         assert.doesNotMatch(diagnostics, /Cannot install dependencies|does not support chromium/);
       });

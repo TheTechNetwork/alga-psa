@@ -817,7 +817,7 @@ describe('AutomaticInvoices recurring due-work UI', () => {
 
     // The data-first redesign replaced the "Ready to Invoice" heading with the
     // saved-view toolbar; its tabs still render (with zero counts) when empty.
-    expect(screen.getByRole('button', { name: 'All 0' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /^All\s*0$/ })).toBeInTheDocument();
     expect(screen.getByText('Recurring invoice history')).toBeInTheDocument();
   });
 

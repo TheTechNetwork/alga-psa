@@ -175,11 +175,11 @@
   "dependencies": {
     "@alga-psa/db": "*",
     "@alga-psa/types": "*",
-    "knex": "^3.1.0"
+    "knex": "^3.3.0"
   },
   "devDependencies": {
-    "@types/node": "^20.0.0",
-    "tsup": "^8.0.0",
-    "typescript": "^5.7.3"
+    "@types/node": "^26.6.12",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3"
   }
 }

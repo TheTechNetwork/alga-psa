@@ -20,35 +20,35 @@ const {
   afterAll: cleanupContext
 } = TestContext.createHelpers();
 
-describe('Contract Invoice Manual Credit', () => {
-  let context: TestContext;
+vi.mock('server/src/lib/auth/rbac', () => ({
+  hasPermission: vi.fn(() => Promise.resolve(true))
+}));
 
-  vi.mock('server/src/lib/auth/rbac', () => ({
-    hasPermission: vi.fn(() => Promise.resolve(true))
-  }));
-
-  vi.mock('@alga-psa/auth', async () => {
+vi.mock('@alga-psa/auth', async () => {
   const { createAuthModuleMock } = await import('../../../../../test-utils/authModuleMock');
   return createAuthModuleMock();
 });
 
-  vi.mock('server/src/lib/analytics/posthog', () => ({
-    analytics: {
-      capture: vi.fn(),
-      identify: vi.fn(),
-      trackPerformance: vi.fn(),
-      getClient: () => null
-    }
-  }));
+vi.mock('server/src/lib/analytics/posthog', () => ({
+  analytics: {
+    capture: vi.fn(),
+    identify: vi.fn(),
+    trackPerformance: vi.fn(),
+    getClient: () => null
+  }
+}));
 
-  vi.mock('@alga-psa/db', async (importOriginal) => {
-    const actual = await importOriginal<typeof import('@alga-psa/db')>();
-    return {
-      ...actual,
-      withTransaction: vi.fn(async (knex, callback) => callback(knex)),
-      withAdminTransaction: vi.fn(async (callback, existingConnection) => callback(existingConnection as any))
-    };
-  });
+vi.mock('@alga-psa/db', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@alga-psa/db')>();
+  return {
+    ...actual,
+    withTransaction: vi.fn(async (knex, callback) => callback(knex)),
+    withAdminTransaction: vi.fn(async (callback, existingConnection) => callback(existingConnection as any))
+  };
+});
+
+describe('Contract Invoice Manual Credit', () => {
+  let context: TestContext;
 
   async function configureDefaultTax() {
     await setupClientTaxConfiguration(context, {

@@ -66,7 +66,7 @@ function localCalendarDate(asOf?: string | Date, timeZone?: string): Temporal.Pl
   if (!asOf) return null;
   let tz = timeZone ?? 'UTC';
   try {
-    Temporal.TimeZone.from(tz);
+    Temporal.Now.zonedDateTimeISO(tz);
   } catch {
     tz = 'UTC';
   }

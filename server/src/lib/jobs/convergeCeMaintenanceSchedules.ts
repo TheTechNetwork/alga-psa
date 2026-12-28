@@ -1,6 +1,6 @@
 import logger from '@alga-psa/core/logger';
 import { resolveCeMaintenanceSchedules } from '@alga-psa/types';
-import { parseExpression } from 'cron-parser';
+import { CronExpressionParser } from 'cron-parser';
 import type { IJobRunner } from './interfaces';
 import {
   MAINTENANCE_FANOUT_JOB,
@@ -23,7 +23,7 @@ export const ceMaintenanceScheduleId = (jobName: string): string =>
 
 function isValidCron(cron: string): boolean {
   try {
-    parseExpression(cron, { tz: CE_MAINTENANCE_TIMEZONE });
+    CronExpressionParser.parse(cron, { tz: CE_MAINTENANCE_TIMEZONE });
     return true;
   } catch {
     return false;

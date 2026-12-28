@@ -95,7 +95,7 @@ describe('Run dialog for a date-triggered workflow', () => {
     await openDialog();
 
     // The offset comes from the trigger (30 days before = -30), with a plain explanation.
-    expect((document.getElementById('run-form-offsetDays') as HTMLInputElement).value).toBe('-30');
+    await waitFor(() => expect((document.getElementById('run-form-offsetDays') as HTMLInputElement).value).toBe('-30'));
     expect(document.getElementById('run-form-offsetDays-help')?.textContent).toMatch(/30 days before/);
     expect(document.getElementById('run-form-fireDate-help')?.textContent).toMatch(/the date above plus the offset/);
     // A form nobody has used yet shows no errors.

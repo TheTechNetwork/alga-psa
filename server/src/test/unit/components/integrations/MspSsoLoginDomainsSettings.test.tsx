@@ -5,7 +5,7 @@ import React from 'react';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 
 // The component freezes `isEnterprise` from process.env.NEXT_PUBLIC_EDITION at
 // module-load time. The unit suite runs single-fork, so process.env is shared

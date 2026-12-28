@@ -1,4 +1,4 @@
-FROM node:20.19-alpine AS builder
+FROM node:24-alpine AS builder
 
 WORKDIR /app
 
@@ -10,7 +10,7 @@ COPY services/ai-gateway/tsconfig.json ./
 COPY services/ai-gateway/src ./src
 RUN npm run build
 
-FROM node:20.19-alpine AS runtime
+FROM node:24-alpine AS runtime
 
 RUN apk add --no-cache postgresql-client
 

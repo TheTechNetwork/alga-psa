@@ -14,9 +14,9 @@ import { isHeldForTenantImport, TenantImportActiveError } from '@alga-psa/jobs/l
 import { initializeScheduler } from 'server/src/lib/jobs';
 import { validateEmailConfiguration, logEmailConfigWarnings } from './validation/emailConfigValidation';
 import { initializeNotificationAccumulator, shutdownNotificationAccumulator } from './eventBus/subscribers/ticketEmailSubscriber';
-import { DelayedEmailQueue, TenantEmailService, StaticTemplateProcessor, EmailProviderManager, sendPasswordResetEmail, getSystemEmailService } from '@alga-psa/email';
+import { type RedisClientGetter, DelayedEmailQueue, TenantEmailService, StaticTemplateProcessor, EmailProviderManager, sendPasswordResetEmail, getSystemEmailService } from '@alga-psa/email';
 import { buildTenantPortalUrl } from '@alga-psa/tenancy/server';
-import { TokenBucketRateLimiter, type BucketConfig } from '@alga-psa/core/rateLimit';
+import { TokenBucketRateLimiter, type BucketConfig, type TokenBucketRedisGetter } from '@alga-psa/core/rateLimit';
 import { EventEmailRetryQueue } from './notifications/EventEmailRetryQueue';
 import { registerAuthEmailProvider } from '@alga-psa/auth';
 import { broadcastNotification, runPostCreationHooks } from '@alga-psa/notifications';
@@ -296,7 +296,7 @@ export async function initializeApp() {
     // This is non-critical - if it fails, the system falls back to database-based rate limiting
     try {
       await TokenBucketRateLimiter.getInstance().initialize(
-        getRedisClient,
+        getRedisClient as TokenBucketRedisGetter,
         {
           email: async (tenantId: string): Promise<BucketConfig> => {
             try {
@@ -330,7 +330,7 @@ export async function initializeApp() {
     // This is non-critical - if it fails, rate-limited emails will be dropped instead of queued
     try {
       await DelayedEmailQueue.getInstance().initialize(
-        getRedisClient,
+        getRedisClient as RedisClientGetter,
         async (tenantId: string, params) => {
           const service = TenantEmailService.getInstance(tenantId);
           await service.sendEmail(params);
@@ -343,7 +343,7 @@ export async function initializeApp() {
     }
 
     try {
-      await EventEmailRetryQueue.getInstance().initialize(getRedisClient);
+      await EventEmailRetryQueue.getInstance().initialize(getRedisClient as RedisClientGetter);
       logger.info('Event email retry queue initialized');
     } catch (error) {
       logger.error('Failed to initialize event email retry queue:', error);
@@ -351,7 +351,7 @@ export async function initializeApp() {
 
     try {
       await WebhookDeliveryQueue.getInstance().initialize(
-        getRedisClient,
+        getRedisClient as RedisClientGetter,
         processWebhookDeliveryJob,
       );
       logger.info('Webhook delivery queue initialized');

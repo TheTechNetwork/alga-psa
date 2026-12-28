@@ -28,11 +28,11 @@ describe('authenticated notification refresh signals', () => {
   it('binds the room to a short-lived notification-purpose token and makes it read-only', async () => {
     const { extension } = harness();
     const connection = { readOnly: false };
-    const context = await extension.onConnect({ documentName: room, request: request(), connection });
+    const context = await extension.onConnect({ documentName: room, request: request(), connectionConfig: connection });
     expect(connection.readOnly).toBe(true);
     expect(context.notificationSignals).toMatchObject({ tenantId: tenant, userId: user });
     expect(validateDocumentRoomAccess(room, request())).toMatchObject({ status: 'ok' });
-    await expect(extension.onConnect({ documentName: room, request: new Request('http://localhost'), connection })).rejects.toThrow('missing token');
+    await expect(extension.onConnect({ documentName: room, request: new Request('http://localhost'), connectionConfig: connection })).rejects.toThrow('missing token');
   });
   // Fixed identifiers, not randomUUID(): `%j` interpolates the case into the
   // test NAME, and the shard runner reconciles collected names against executed
@@ -85,7 +85,7 @@ describe('authenticated notification refresh signals', () => {
     const connectAt = async (extension, ttl, exp?: number) => {
       const connection = { readOnly: false, close: vi.fn() };
       const claims = exp === undefined ? {} : { iat: exp - 300, exp };
-      const context = await extension.onConnect({ documentName: room, request: request(claims, ttl), connection });
+      const context = await extension.onConnect({ documentName: room, request: request(claims, ttl), connectionConfig: connection });
       return { context, connection };
     };
     it('keeps a token exp = now-55s usable: messages pass and the ring reaches that connection', async () => {
@@ -93,7 +93,7 @@ describe('authenticated notification refresh signals', () => {
       await extension.onConfigure({ instance });
       const { context, connection } = await connectAt(extension, 0, Math.floor(Date.now() / 1000) - 55);
       await expect(extension.beforeHandleMessage({ documentName: room, context })).resolves.toBeUndefined();
-      await extension.connected({ documentName: room, context, connectionInstance: connection });
+      await extension.connected({ documentName: room, context, connection });
       expect(connection.close).not.toHaveBeenCalled();
       await extension.handleMessage(JSON.stringify({ type: 'telephony.incoming_call', event: 'ringing', call: { callId: 'c1' } }), `test:internal-notifications:${tenant}:${user}`);
       const [, filter] = broadcastStateless.mock.calls[0];
@@ -105,7 +105,7 @@ describe('authenticated notification refresh signals', () => {
       try {
         const { extension } = harness();
         const { context, connection } = await connectAt(extension, 120);
-        await extension.connected({ documentName: room, context, connectionInstance: connection });
+        await extension.connected({ documentName: room, context, connection });
         await vi.advanceTimersByTimeAsync(170_000);
         expect(connection.close).not.toHaveBeenCalled();
         await expect(extension.beforeHandleMessage({ documentName: room, context })).resolves.toBeUndefined();
@@ -118,7 +118,7 @@ describe('authenticated notification refresh signals', () => {
       const { extension } = harness();
       const { context, connection } = await connectAt(extension, 120);
       context.notificationSignals.deadline = Date.now() - 1;
-      await extension.connected({ documentName: room, context, connectionInstance: connection });
+      await extension.connected({ documentName: room, context, connection });
       expect(connection.close).toHaveBeenCalledOnce();
     });
     it('clears the timer on disconnect so nothing closes a connection that is gone', async () => {
@@ -126,7 +126,7 @@ describe('authenticated notification refresh signals', () => {
       try {
         const { extension } = harness();
         const { context, connection } = await connectAt(extension, 120);
-        await extension.connected({ documentName: room, context, connectionInstance: connection });
+        await extension.connected({ documentName: room, context, connection });
         await extension.onDisconnect({ documentName: room, context });
         await vi.advanceTimersByTimeAsync(300_000);
         expect(connection.close).not.toHaveBeenCalled();
@@ -166,7 +166,7 @@ describe('authenticated notification refresh signals', () => {
       const fetch = webAnswers({ token: sign() }); vi.stubGlobal('fetch', fetch);
       const { extension, subscribe } = legacyHarness();
       await expect(validateDocumentRoomAccess(legacyRoom, browser())).rejects.toThrow('Legacy notification rooms');
-      await expect(extension.onConnect({ documentName: legacyRoom, request: browser() })).rejects.toThrow('Legacy notification rooms');
+      await expect(extension.onConnect({ documentName: legacyRoom, request: browser(), connectionConfig: { readOnly: false } })).rejects.toThrow('Legacy notification rooms');
       process.env.HOCUSPOCUS_LEGACY_NOTIFICATION_ROOMS = 'yes';
       await expect(validateDocumentRoomAccess(legacyRoom, browser())).rejects.toThrow('Legacy notification rooms');
       expect(subscribe).not.toHaveBeenCalled();
@@ -178,7 +178,7 @@ describe('authenticated notification refresh signals', () => {
       const fetch = webAnswers({ token: sign() }); vi.stubGlobal('fetch', fetch);
       const { extension } = legacyHarness();
       const connection = { readOnly: false };
-      const context = await extension.onConnect({ documentName: legacyRoom, request: browser(), connection });
+      const context = await extension.onConnect({ documentName: legacyRoom, request: browser(), connectionConfig: connection });
       expect(connection.readOnly).toBe(true);
       expect(context.notificationSignals).toMatchObject({ legacy: true, tenantId: tenant, userId: user, sessionId });
       expect(context.notificationSignals.deadline).toBe(context.notificationSignals.expiresAt + 60_000);
@@ -211,7 +211,7 @@ describe('authenticated notification refresh signals', () => {
       vi.stubGlobal('fetch', webAnswers({ token: sign(claims) }));
       const { extension, subscribe } = legacyHarness();
       await expect(validateDocumentRoomAccess(legacyRoom, browser())).rejects.toThrow('scope mismatch');
-      await expect(extension.onConnect({ documentName: legacyRoom, request: browser() })).rejects.toThrow('scope mismatch');
+      await expect(extension.onConnect({ documentName: legacyRoom, request: browser(), connectionConfig: { readOnly: false } })).rejects.toThrow('scope mismatch');
       expect(subscribe).not.toHaveBeenCalled();
     });
 
@@ -232,7 +232,7 @@ describe('authenticated notification refresh signals', () => {
       const { extension } = legacyHarness();
       const socket = browser();
       await validateDocumentRoomAccess(legacyRoom, socket);
-      await extension.onConnect({ documentName: legacyRoom, request: socket });
+      await extension.onConnect({ documentName: legacyRoom, request: socket, connectionConfig: { readOnly: false } });
       expect(fetch).toHaveBeenCalledTimes(1);
       // A second document multiplexed on the same socket is judged on its own.
       await expect(validateDocumentRoomAccess(`notifications:${tenant}:${randomUUID()}`, socket)).rejects.toThrow('scope mismatch');
@@ -245,8 +245,8 @@ describe('authenticated notification refresh signals', () => {
         vi.stubGlobal('fetch', webAnswers({ token: sign() }));
         const { extension } = legacyHarness();
         const connection = { readOnly: false, close: vi.fn() };
-        const context = await extension.onConnect({ documentName: legacyRoom, request: browser(), connection });
-        await extension.connected({ documentName: legacyRoom, context, connectionInstance: connection });
+        const context = await extension.onConnect({ documentName: legacyRoom, request: browser(), connectionConfig: connection });
+        await extension.connected({ documentName: legacyRoom, context, connection });
         await vi.advanceTimersByTimeAsync(359_000);
         expect(connection.close).not.toHaveBeenCalled();
         await vi.advanceTimersByTimeAsync(2_000);
@@ -259,8 +259,8 @@ describe('authenticated notification refresh signals', () => {
       process.env.HOCUSPOCUS_LEGACY_NOTIFICATION_ROOMS = 'true';
       vi.stubGlobal('fetch', webAnswers({ token: sign() }));
       const { extension, subscribe, unsubscribe, doc } = legacyHarness();
-      await extension.onConnect({ documentName: legacyRoom, request: browser() });
-      await extension.onConnect({ documentName: legacyRoom, request: browser() });
+      await extension.onConnect({ documentName: legacyRoom, request: browser(), connectionConfig: { readOnly: false } });
+      await extension.onConnect({ documentName: legacyRoom, request: browser(), connectionConfig: { readOnly: false } });
       expect(subscribe).toHaveBeenCalledTimes(1);
       expect(subscribe).toHaveBeenCalledWith(`test:internal-notifications:${tenant}:${user}`, expect.any(Function));
       const deliver = (subscribe.mock.calls[0] as any)[1];

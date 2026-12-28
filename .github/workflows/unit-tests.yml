@@ -14,14 +14,14 @@ jobs:
     name: Skipped-test budget
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           # Node 22: the repo's engines range is >=22 <27 (see root package.json)
           # and AMP's package suites read SQLite via node:sqlite (DatabaseSync),
           # which only exists on Node >= 22.5. Node 20 fails those suites with
           # "node:sqlite is unavailable in this runtime".
-          node-version: '22'
+          node-version: '24'
           cache: 'npm'
       - name: Verify test selection and execution accounting
         run: node --test scripts/tests/integration-selection.test.mjs scripts/tests/test-execution-evidence.test.mjs scripts/tests/test-discovery.test.mjs scripts/tests/playwright-execution-evidence.test.mjs scripts/tests/test-sharding.test.mjs scripts/tests/unit-scheduling.test.mjs scripts/tests/react-test-environment.test.mjs scripts/tests/gate-metrics.test.mjs scripts/tests/unit-lane-pdf-tools.test.mjs scripts/tests/unit-lane-hocuspocus-deps.test.mjs
@@ -59,23 +59,23 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           # Required for `nx affected --base/--head` on PRs; shallow clones can miss the base SHA.
           fetch-depth: 0
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           # Node 22: the repo's engines range is >=22 <27 (see root package.json)
           # and AMP's package suites read SQLite via node:sqlite (DatabaseSync),
           # which only exists on Node >= 22.5. Node 20 fails those suites with
           # "node:sqlite is unavailable in this runtime".
-          node-version: '22'
+          node-version: '24'
           cache: 'npm'
 
       - name: Cache Nx computation cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .nx/cache
           key: nx-cache-${{ runner.os }}-${{ hashFiles('package-lock.json', 'nx.json', 'tsconfig.base.json', '**/project.json') }}
@@ -189,12 +189,12 @@ jobs:
       baseline: ${{ steps.restore.outputs.cache-matched-key }}
       mode: ${{ steps.plan.outputs.mode }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 32
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
       # This job only downloads TypeScript. Saving its npm cache under
       # the root lockfile key would crowd out full workspace installs.
       - name: Install only the locked TypeScript compiler for import analysis
@@ -213,7 +213,7 @@ jobs:
         run: echo "sha=$(node scripts/ci/resolve-base.mjs)" >> "$GITHUB_OUTPUT"
       - name: Restore main runtime evidence
         id: restore
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         continue-on-error: true
         with:
           path: test-results/test-impact/state.json
@@ -232,7 +232,7 @@ jobs:
             node scripts/ci/unit-scheduling.mjs server "$plan"
             echo "digest=$(sha256sum "$plan" | cut -d' ' -f1)"
           } >> "$GITHUB_OUTPUT"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: server-unit-plan
           path: test-results/test-impact/prediction.json
@@ -267,14 +267,14 @@ jobs:
       SERVER_UNIT_SHARD_INDEX: ${{ matrix.shard }}
       SERVER_UNIT_SHARD_TOTAL: ${{ needs.server-unit-plan.outputs.total }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           # Node 22: the repo's engines range is >=22 <27 (see root package.json)
           # and AMP's package suites read SQLite via node:sqlite (DatabaseSync),
           # which only exists on Node >= 22.5. Node 20 fails those suites with
           # "node:sqlite is unavailable in this runtime".
-          node-version: '22'
+          node-version: '24'
           cache: 'npm'
       - name: Upgrade npm to version 11
         run: npm install -g npm@11
@@ -335,14 +335,14 @@ jobs:
           DB_PASSWORD_ADMIN: ''
       - name: Upload calendar timezone execution
         if: always() && matrix.shard == 1
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: calendar-timezone-execution
           path: test-results/calendar-timezones/
           if-no-files-found: error
           retention-days: 7
       - name: Download frozen server unit selection
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: server-unit-plan
           path: test-results/test-impact
@@ -368,7 +368,7 @@ jobs:
       # diagnostics, so shard bundles only need to outlive the run.
       - name: Retain shard execution evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: server-unit-shard-${{ matrix.shard }}
           path: test-results/server-coverage/
@@ -381,7 +381,7 @@ jobs:
       # the always-written document stays in the shard bundle above.
       - name: Retain shard flaky-test evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: flaky-tests-unit-shard-${{ matrix.shard }}
           path: test-results/server-unit-flaky/
@@ -401,12 +401,12 @@ jobs:
       SERVER_UNIT_JOB_RESULT: ${{ needs.server-unit.result }}
       SERVER_UNIT_SHARD_TOTAL: ${{ needs.server-unit-plan.outputs.total }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 32
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: 'npm'
       - name: Upgrade npm to version 11
         run: npm install -g npm@11
@@ -417,13 +417,13 @@ jobs:
       - name: Verify the shard runner, reunion and merged verification end to end
         run: node --test scripts/tests/server-unit-shards.test.mjs
       - name: Download frozen server unit selection
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: server-unit-plan
           path: test-results/test-impact
       - name: Download every shard's raw execution evidence
         if: always()
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: server-unit-shard-*
           path: test-results/server-unit-shards
@@ -437,7 +437,7 @@ jobs:
         id: merge
         if: always()
         working-directory: ./server
-        run: npx vitest run --merge-reports ../test-results/server-unit-blobs --coverage.enabled=true --coverage.provider=custom --coverage.customProviderModule=../scripts/lib/vitest-coverage-provider.mjs --coverage.reporter=text-summary --coverage.reporter=lcov --coverage.reporter=json-summary --reporter=default --reporter=json --outputFile.json=./test-results.json
+        run: npx vitest run --merge-reports ../test-results/server-unit-blobs --coverage.enabled=true --coverage.provider=custom --coverage.customProviderModule=../scripts/lib/vitest-coverage-merge-provider.mjs --coverage.reporter=text-summary --coverage.reporter=lcov --coverage.reporter=json-summary --reporter=default --reporter=json --outputFile.json=./test-results.json
         env:
           # AST-aware remapping of the merged package/shared/server map and the
           # untested-file crawl still need the headroom the single full run had.
@@ -453,7 +453,7 @@ jobs:
           SERVER_UNIT_RUN_OUTCOME: ${{ (needs.server-unit.result == 'success' && steps.shards.outcome == 'success' && steps.merge.outcome == 'success') && 'success' || 'failure' }}
       - name: Upload lcov artifact
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ needs.server-unit-plan.outputs.mode == 'full' && 'server-unit-coverage' || 'server-unit-selected-coverage' }}
           path: server/coverage/lcov.info
@@ -461,7 +461,7 @@ jobs:
       # Discovery covers the whole inventory. Execution covers the plan.
       - name: Upload unit execution diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: server-unit-execution
           path: |
@@ -482,7 +482,7 @@ jobs:
           SERVER_UNIT_INPUT_DIR: '.'
       - name: Upload unit aggregate verdict
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: server-unit-aggregate
           path: test-results/server-unit-gate/
@@ -506,7 +506,7 @@ jobs:
       - name: Restore input map for unexecuted files
         if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.server-unit-plan.outputs.baseline != '' }}
         continue-on-error: true
-        uses: actions/cache/restore@v4
+        uses: actions/cache/restore@v6
         with:
           path: test-results/test-impact/state.json
           key: ${{ needs.server-unit-plan.outputs.baseline }}
@@ -520,7 +520,7 @@ jobs:
         if: ${{ !cancelled() }}
         continue-on-error: true
         timeout-minutes: 1
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: server-unit-impact-${{ github.run_attempt }}
           path: |
@@ -531,7 +531,7 @@ jobs:
         if: ${{ !cancelled() && steps.impact.outcome == 'success' && steps.shards.outcome == 'success' && steps.merge.outcome == 'success' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
         continue-on-error: true
         timeout-minutes: 1
-        uses: actions/cache/save@v4
+        uses: actions/cache/save@v6
         with:
           path: test-results/test-impact/state.json
           key: unit-impact-v1-${{ github.sha }}

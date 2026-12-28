@@ -3,7 +3,7 @@
  */
 import React from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { OnboardingChecklist } from '../../../../../packages/onboarding/src/components/dashboard/OnboardingChecklist';

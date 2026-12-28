@@ -18,7 +18,7 @@ function normalizeTimeZone(timeZone: string | null | undefined): string {
     return 'UTC';
   }
   try {
-    Temporal.TimeZone.from(timeZone);
+    Temporal.Now.zonedDateTimeISO(timeZone);
     return timeZone;
   } catch {
     return 'UTC';

@@ -81,7 +81,7 @@ describe('quote terms shared runtime exports', () => {
         .split('\n').find((line) => line.startsWith('RUN ') && line.includes('quote terms runtime serialization failed'));
       expect(guard).toBeTruthy();
       const dockerfile = [
-        'FROM node:22-alpine',
+        'FROM node:24-alpine',
         'COPY packages/formatting /app/node_modules/@alga-psa/formatting',
         'COPY ee/temporal-workflows/dist /app/ee/temporal-workflows/dist',
         guard,

@@ -119,7 +119,7 @@ describe('NotificationExtension legacy notifications: room relay (rollout window
       subscribe: vi.fn(async (_channel: string, callback: (message: string) => void) => { handler = callback; }),
       unsubscribe: vi.fn(),
     };
-    await extension.onConnect({ documentName: legacyRoom, request: ownerRequest() });
+    await extension.onConnect({ documentName: legacyRoom, request: ownerRequest(), connectionConfig: { readOnly: false } });
     expect(extension.subscriber.subscribe).toHaveBeenCalledWith(channel, expect.any(Function));
     return { doc, deliver: (message: unknown) => handler!(JSON.stringify(message)) };
   }
@@ -143,7 +143,7 @@ describe('NotificationExtension legacy notifications: room relay (rollout window
     delete process.env.HOCUSPOCUS_LEGACY_NOTIFICATION_ROOMS;
     const extension: any = new NotificationExtension({ redisPrefix: 'test:', createClient: () => ({}) });
     extension.subscriber = { subscribe: vi.fn(), unsubscribe: vi.fn() };
-    await expect(extension.onConnect({ documentName: legacyRoom, request: ownerRequest() })).rejects.toThrow('Legacy notification rooms');
+    await expect(extension.onConnect({ documentName: legacyRoom, request: ownerRequest(), connectionConfig: { readOnly: false } })).rejects.toThrow('Legacy notification rooms');
     expect(extension.subscriber.subscribe).not.toHaveBeenCalled();
   });
 });

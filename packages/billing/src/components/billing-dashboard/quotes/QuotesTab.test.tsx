@@ -101,8 +101,8 @@ vi.mock('@alga-psa/ui/components/DropdownMenu', () => ({
 
 vi.mock('react-resizable-panels', () => ({
   Panel: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  PanelGroup: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-  PanelResizeHandle: () => <div />,
+  Group: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
+  Separator: () => <div />,
 }));
 
 vi.mock('@alga-psa/ui/components/ClientNameCell', () => ({

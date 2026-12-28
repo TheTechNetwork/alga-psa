@@ -230,7 +230,7 @@ export function useTicketLive({
         const nextToken = await fetchLiveToken(ticketId);
         if (generation !== connectGenerationRef.current) return;
         tokenRef.current = nextToken;
-        providerRef.current?.setConfiguration({ token: nextToken.token });
+        if (providerRef.current) providerRef.current.configuration.token = nextToken.token;
         scheduleTokenRefresh();
       } catch (error) {
         if (generation !== connectGenerationRef.current) return;
@@ -272,7 +272,6 @@ export function useTicketLive({
         token: nextToken.token,
         parameters: { token: nextToken.token },
         connect: false,
-        preserveConnection: false,
         maxAttempts: 1,
       });
 

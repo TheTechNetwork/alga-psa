@@ -4,7 +4,7 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { screen } from '@testing-library/react';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import { renderWithProviders } from '../../utils/testWrapper';
 import { EmailProviderCard } from '@alga-psa/integrations/components/email/EmailProviderCard';
 import type { PublicEmailProvider } from '@alga-psa/integrations/components/email/types';

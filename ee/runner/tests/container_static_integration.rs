@@ -1,7 +1,7 @@
 use axum::Router;
 use base64::engine::general_purpose::STANDARD as BASE64_STANDARD;
 use base64::Engine as _;
-use rand::{distributions::Alphanumeric, Rng};
+use rand::{distr::Alphanumeric, RngExt};
 use reqwest::Client;
 use serde_json::json;
 use serial_test::serial;
@@ -209,8 +209,8 @@ fn unique_suffix() -> String {
         .duration_since(UNIX_EPOCH)
         .unwrap_or_default()
         .as_millis();
-    let rand: String = rand::thread_rng()
-        .sample_iter(rand::distributions::Alphanumeric)
+    let rand: String = rand::rng()
+        .sample_iter(rand::distr::Alphanumeric)
         .take(6)
         .map(char::from)
         .collect();

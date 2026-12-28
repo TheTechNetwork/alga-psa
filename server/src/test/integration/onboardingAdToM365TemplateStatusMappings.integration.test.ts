@@ -108,7 +108,7 @@ async function taskStatusesOf(knex: Knex | Knex.Transaction, tenantId: string) {
     .select('status_id', 'name');
 }
 
-describe.sequential(
+describe(
   'new-tenant AD-to-M365 template status mappings against the typed schema (real DB)',
   () => {
     let db: Knex;

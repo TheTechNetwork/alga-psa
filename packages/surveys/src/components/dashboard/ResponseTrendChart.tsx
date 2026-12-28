@@ -102,10 +102,10 @@ export default function ResponseTrendChart({ trend }: ResponseTrendChartProps) {
                     borderRadius: '0.5rem',
                     color: 'rgb(var(--color-text-900))',
                   }}
-                  formatter={(value: number, name: string) => {
+                  formatter={(value, name) => {
                     if (name === 'averageRating') {
                       return [
-                        `${value.toFixed(1)} ★`,
+                        `${Number(value).toFixed(1)} ★`,
                         t('dashboard.responseTrend.tooltip.averageRating', {
                           defaultValue: 'Average rating',
                         }),
@@ -121,7 +121,7 @@ export default function ResponseTrendChart({ trend }: ResponseTrendChartProps) {
                     }
                     return [value, name];
                   }}
-                  labelFormatter={(label: string) =>
+                  labelFormatter={(label) =>
                     t('dashboard.responseTrend.tooltip.date', {
                       defaultValue: 'Date: {{label}}',
                       label,

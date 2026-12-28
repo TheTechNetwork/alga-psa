@@ -1,6 +1,6 @@
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { appendFileSync, writeFileSync, existsSync } from 'node:fs';
+import { appendFileSync, readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { traceSuite, trackedInputs } from './impact-inputs.mjs';
 import coverageV8 from '@vitest/coverage-v8';
 
@@ -27,14 +27,16 @@ function recordImpact(provider, server, output) {
   writeFileSync(output, '');
   let enabled = true;
   provider.onAfterSuiteRun = meta => {
-    const inputs = meta.coverage?.impactInputs;
-    if (inputs) delete meta.coverage.impactInputs;
+    // The payload is the path of the file the worker wrote its coverage to.
     const result = original(meta);
     if (enabled && meta.testFiles?.length === 1 && meta.coverage) {
       try {
+        const coverage = JSON.parse(readFileSync(meta.coverage, 'utf8'));
+        const inputsFile = impactInputsFile(meta.coverage);
+        const inputs = existsSync(inputsFile) ? JSON.parse(readFileSync(inputsFile, 'utf8')) : undefined;
         const test = relative(meta.testFiles[0]);
         const hits = [];
-        for (const entry of meta.coverage.result) {
+        for (const entry of coverage.result) {
           let file = sources.get(entry.url);
           if (!file) {
             file = relative(fileURLToPath(entry.url));
@@ -66,6 +68,8 @@ function recordImpact(provider, server, output) {
 const repository = path.resolve(import.meta.dirname, '../..');
 // Vitest clears the module cache between worker setup and test execution.
 const inputSession = Symbol.for('alga.impact.inputSession');
+// Written beside the worker's coverage file, whose directory Vitest cleans up.
+const impactInputsFile = coverageFile => `${coverageFile}.impact-inputs`;
 function flushInputs() {
   const finish = process[inputSession];
   delete process[inputSession];
@@ -85,7 +89,7 @@ export default {
   async takeCoverage(options) {
     const inputs = flushInputs();
     const coverage = await coverageV8.takeCoverage(options);
-    if (inputs) coverage.impactInputs = inputs;
+    if (inputs) writeFileSync(impactInputsFile(coverage), JSON.stringify(inputs));
     return coverage;
   },
   async stopCoverage(options) {

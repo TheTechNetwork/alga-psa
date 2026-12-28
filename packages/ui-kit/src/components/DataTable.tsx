@@ -2,10 +2,14 @@
 
 import React, { useMemo, useState, useRef, useEffect, useCallback } from 'react';
 import {
-  useReactTable,
-  getCoreRowModel,
-  getSortedRowModel,
-  getPaginationRowModel,
+  useTable,
+  tableFeatures,
+  columnSizingFeature,
+  rowPaginationFeature,
+  rowSortingFeature,
+  createPaginatedRowModel,
+  createSortedRowModel,
+  sortFns,
   flexRender,
   ColumnDef,
   SortingState,
@@ -15,6 +19,16 @@ import { useTranslation } from 'react-i18next';
 import { Text } from './Text';
 import { CustomSelect } from './CustomSelect';
 import { Alert } from './Alert';
+
+const features = tableFeatures({
+  columnSizingFeature,
+  rowSortingFeature,
+  rowPaginationFeature,
+  sortedRowModel: createSortedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  sortFns,
+});
+type TableFeatures = typeof features;
 
 export type Column<Row> = {
   key: keyof Row & string;
@@ -222,7 +236,7 @@ export function DataTable<Row extends Record<string, any>>({
   const tableColumns = useMemo(
     () =>
       visibleColumns.map(
-        (col): ColumnDef<Row, unknown> => ({
+        (col): ColumnDef<TableFeatures, Row, unknown> => ({
           id: col.key,
           accessorKey: col.key,
           header: col.header,
@@ -238,12 +252,12 @@ export function DataTable<Row extends Record<string, any>>({
   );
 
   // Table instance
-  const table = useReactTable({
+  const table = useTable({
+    features,
     data,
     columns: tableColumns,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    ...(paginate ? { getPaginationRowModel: getPaginationRowModel() } : {}),
+    // Without pagination every row is shown.
+    manualPagination: !paginate,
     state: {
       sorting,
       ...(paginate ? { pagination } : {}),
@@ -255,7 +269,7 @@ export function DataTable<Row extends Record<string, any>>({
   // Derive rows: when paginating use getRowModel() which returns paginated+sorted rows,
   // otherwise also getRowModel() which returns sorted rows.
   const rows = table.getRowModel().rows;
-  const totalRows = paginate ? table.getFilteredRowModel().rows.length : data.length;
+  const totalRows = paginate ? table.getPrePaginatedRowModel().rows.length : data.length;
 
   // Pagination helpers
   const totalPages = paginate ? table.getPageCount() : 1;
@@ -507,7 +521,7 @@ export function DataTable<Row extends Record<string, any>>({
                   e.currentTarget.style.backgroundColor = i % 2 === 0 ? 'var(--alga-muted, #f9fafb)' : 'var(--alga-bg, #fff)';
                 }}
               >
-                {row.getVisibleCells().map(cell => {
+                {row.getAllCells().map(cell => {
                   return (
                     <td
                       key={cell.id}

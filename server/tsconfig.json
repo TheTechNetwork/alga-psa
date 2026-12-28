@@ -10,7 +10,6 @@
       "../types",
       "../node_modules/@types"
     ],
-    "baseUrl": ".",
     "paths": {
       "@alga-psa/migration-spec": ["../packages/migration-spec/src/index.ts"],
       "@alga-psa/migration-sdk": ["../packages/migration-sdk/src/index.ts"],
@@ -22,43 +21,43 @@
         "../packages/ee/src/*"
       ],
       "@/*": [
-        "src/*"
+        "./src/*"
       ],
       "@/lib/*": [
-        "src/lib/*"
+        "./src/lib/*"
       ],
       "@/utils/*": [
-        "src/utils/*"
+        "./src/utils/*"
       ],
       "@/middleware/*": [
-        "src/middleware/*"
+        "./src/middleware/*"
       ],
       "@/components/*": [
-        "src/components/*"
+        "./src/components/*"
       ],
       "@/pages/*": [
-        "src/pages/*"
+        "./src/pages/*"
       ],
       "@/interfaces/*": [
-        "src/interfaces/*"
+        "./src/interfaces/*"
       ],
       "@/hooks/*": [
-        "src/hooks/*"
+        "./src/hooks/*"
       ],
       "@/config/*": [
-        "src/config/*"
+        "./src/config/*"
       ],
       "@/constants/*": [
-        "src/constants/*"
+        "./src/constants/*"
       ],
       "@/context/*": [
-        "src/context/*"
+        "./src/context/*"
       ],
       "@/models/*": [
-        "src/models/*"
+        "./src/models/*"
       ],
       "@/services/*": [
-        "src/services/*"
+        "./src/services/*"
       ],
       "@shared": [
         "../shared"
@@ -512,7 +511,7 @@
         "../node_modules/next-auth/*"
       ],
       "server/src/*": [
-        "src/*"
+        "./src/*"
       ]
     }
   },

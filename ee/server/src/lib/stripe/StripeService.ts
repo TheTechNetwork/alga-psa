@@ -869,7 +869,7 @@ export class StripeService {
 
     if (!dbPrice) {
       const interval = stripePrice.recurring?.interval;
-      const recurringInterval = (interval === 'month' || interval === 'year') ? interval : null;
+      const recurringInterval: 'month' | 'year' | null = (interval === 'month' || interval === 'year') ? (interval as 'month' | 'year') : null;
       const [newPrice] = await tenantScopedTable<StripePrice>(db, 'stripe_prices', tenantId)
         .insert({
           tenant: tenantId,
@@ -945,7 +945,7 @@ export class StripeService {
 
     if (!dbPrice) {
       const interval = price.recurring?.interval;
-      const recurringInterval = (interval === 'month' || interval === 'year') ? interval : null;
+      const recurringInterval: 'month' | 'year' | null = (interval === 'month' || interval === 'year') ? (interval as 'month' | 'year') : null;
 
       const [newPrice] = await tenantScopedTable<StripePrice>(db, 'stripe_prices', tenantId)
         .insert({
@@ -1002,7 +1002,7 @@ export class StripeService {
           .first();
         if (!dbBasePrice) {
           const interval = basePrice.recurring?.interval;
-          const recurringInterval = (interval === 'month' || interval === 'year') ? interval : null;
+          const recurringInterval: 'month' | 'year' | null = (interval === 'month' || interval === 'year') ? (interval as 'month' | 'year') : null;
           const [newPrice] = await tenantScopedTable<StripePrice>(db, 'stripe_prices', tenantId)
             .insert({
               tenant: tenantId,
@@ -2220,7 +2220,7 @@ export class StripeService {
       // resolves the current terms exactly as before.
       const priceId = operation.price_id ?? pinned?.priceId
         ?? (await (await this.getOfferCatalog()).resolveCurrentOffer(CO_MANAGED_SEAT_OFFER_KEY, CO_MANAGED_SEAT_INTERVAL)).priceId;
-      assertCoManagedPrice(await this.stripe.prices.retrieve(priceId, requestOptions), [priceId]);
+      assertCoManagedPrice(await this.stripe.prices.retrieve(priceId, {}, requestOptions), [priceId]);
       const metadata = { tenant_id: tenantId, subscription_kind: 'co_managed', operation_id: operationId,
         billing_catalog_account: operation.stripe_account ?? '', billing_catalog_livemode: operation.livemode ? 'true' : 'false',
         ...(intent ? { seat_trial_id: String(intent.trial_id) } : {}) };

@@ -5,7 +5,7 @@ import React from 'react';
 import { screen, waitFor, cleanup, act } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import { MicrosoftCalendarProviderForm } from '@alga-psa/ee-calendar/components/calendar/MicrosoftCalendarProviderForm';
 import { MICROSOFT_CALENDAR_OAUTH_SCOPES } from '@alga-psa/shared/services/email/microsoftGraphEndpoints';
 import { renderWithProviders } from '../../utils/testWrapper';
