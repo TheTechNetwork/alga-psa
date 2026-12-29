@@ -308,7 +308,7 @@ export default function TaskDocumentUpload({ taskId, compact = false }: TaskDocu
 
     return (
       <div
-        className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-75"
+        className="fixed inset-0 z-50 flex items-center justify-center bg-black/75"
         onClick={() => setShowPreviewModal(false)}
       >
         <div
@@ -317,7 +317,7 @@ export default function TaskDocumentUpload({ taskId, compact = false }: TaskDocu
         >
           {/* Close button */}
           <button
-            className="absolute top-4 right-4 text-white hover:text-gray-300 z-10 bg-black bg-opacity-50 rounded-full p-2"
+            className="absolute top-4 right-4 text-white hover:text-gray-300 z-10 bg-black/50 rounded-full p-2"
             onClick={() => setShowPreviewModal(false)}
           >
             <X className="w-6 h-6" />
@@ -325,7 +325,7 @@ export default function TaskDocumentUpload({ taskId, compact = false }: TaskDocu
 
           {/* Download button in modal */}
           <button
-            className="absolute top-4 right-16 text-white hover:text-gray-300 z-10 bg-black bg-opacity-50 rounded-full p-2"
+            className="absolute top-4 right-16 text-white hover:text-gray-300 z-10 bg-black/50 rounded-full p-2"
             onClick={(e) => handleDownload(previewDocument, e)}
             title={t('download', 'Download')}
           >

@@ -45,16 +45,16 @@ export function LanguageHierarchyTable({
           <Table className="min-w-full">
             <TableHeader>
               <TableRow className="hover:bg-transparent border-b border-[rgb(var(--color-border-300))]">
-                <TableHead className="h-9 px-3 text-xs font-semibold uppercase tracking-wide w-16">
+                <TableHead className="!h-9 px-3 text-xs font-semibold uppercase tracking-wide w-16">
                   {t(`${base}.columns.priority`)}
                 </TableHead>
-                <TableHead className="h-9 px-3 text-xs font-semibold uppercase tracking-wide">
+                <TableHead className="!h-9 px-3 text-xs font-semibold uppercase tracking-wide">
                   {t(`${base}.columns.source`)}
                 </TableHead>
-                <TableHead className="h-9 px-3 text-xs font-semibold uppercase tracking-wide">
+                <TableHead className="!h-9 px-3 text-xs font-semibold uppercase tracking-wide">
                   {t(`${base}.columns.appliesTo`)}
                 </TableHead>
-                <TableHead className="h-9 px-3 text-xs font-semibold uppercase tracking-wide">
+                <TableHead className="!h-9 px-3 text-xs font-semibold uppercase tracking-wide">
                   {t(`${base}.columns.whereSet`)}
                 </TableHead>
               </TableRow>

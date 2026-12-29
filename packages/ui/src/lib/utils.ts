@@ -4,11 +4,25 @@ import { UI_HEIGHTS, UI_PADDINGS, UI_SPACES, UI_WIDTHS } from './uiSizes';
 
 const HEIGHT_NAMES = Object.keys(UI_HEIGHTS);
 
+/**
+ * `block` works between things only. As a general distance it would make the merger read
+ * `inline-block` as a logical width (the Tailwind config leaves it out for the same reason).
+ */
+const BLOCK_DISTANCES = Object.fromEntries(
+  (['gap', 'gap-x', 'gap-y', 'space-x', 'space-y', 'm', 'mx', 'my', 'mt', 'mr', 'mb', 'ml'] as const).map(
+    (name) => [name, [{ [name]: ['block'] }]],
+  ),
+);
+
 /** The stock merger does not know our names: without this `h-control h-8` keeps both classes. */
 export const uiTwMerge = extendTailwindMerge<'min-h-step'>({
   extend: {
-    theme: { spacing: [...UI_SPACES], padding: Object.keys(UI_PADDINGS) },
+    theme: { spacing: UI_SPACES.filter((name) => name !== 'block') },
     classGroups: {
+      ...BLOCK_DISTANCES,
+      p: [{ p: Object.keys(UI_PADDINGS) }],
+      // Tailwind 3's gradient name, which the merger now takes for a colour.
+      'bg-image': [{ bg: [{ 'gradient-to': ['t', 'tr', 'r', 'br', 'b', 'bl', 'l', 'tl'] }] }],
       h: [{ h: HEIGHT_NAMES }],
       'min-h-step': [{ 'min-h': HEIGHT_NAMES }],
       w: [{ w: [...HEIGHT_NAMES, ...Object.keys(UI_WIDTHS)] }],

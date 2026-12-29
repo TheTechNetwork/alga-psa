@@ -419,7 +419,7 @@ const AgentScheduleView: React.FC<AgentScheduleViewProps> = ({ agentId, workItem
           </div>
         )}
         {isLoading && (
-          <div className="absolute inset-0 bg-white bg-opacity-50 flex items-center justify-center z-10">
+          <div className="absolute inset-0 bg-white/50 dark:bg-[rgb(var(--color-card))] flex items-center justify-center z-10">
             {t('agentView.loading', { defaultValue: 'Loading...' })}
           </div>
         )}

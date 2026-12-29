@@ -97,7 +97,7 @@ function VideoPreviewComponent({ fileId, mimeType, fileName, onClick }: VideoPre
                     {mimeType}
                 </p>
                 <div className="mt-2 opacity-0 group-hover:opacity-100 transition-opacity">
-                    <div className="bg-black bg-opacity-50 text-white p-2 rounded-full">
+                    <div className="bg-black/50 text-white p-2 rounded-full">
                         <Play className="w-4 h-4" />
                     </div>
                 </div>
@@ -123,7 +123,7 @@ function VideoPreviewComponent({ fileId, mimeType, fileName, onClick }: VideoPre
                 className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                 onClick={onClick}
             >
-                <div className="bg-black bg-opacity-50 text-white p-2 rounded-full pointer-events-none">
+                <div className="bg-black/50 text-white p-2 rounded-full pointer-events-none">
                     <Eye className="w-6 h-6" />
                 </div>
             </div>
@@ -796,7 +796,7 @@ function DocumentStorageCardComponent({
                                                     className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                                                     onClick={handleFullSizeView}
                                                 >
-                                                    <div className="bg-black bg-opacity-50 text-white p-2 rounded-full pointer-events-none">
+                                                    <div className="bg-black/50 text-white p-2 rounded-full pointer-events-none">
                                                         <Eye className="w-6 h-6" />
                                                     </div>
                                                 </div>
@@ -1009,7 +1009,7 @@ function DocumentStorageCardComponent({
 
         {/* Full Size View Modal */}
         {showFullSizeModal && (
-            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-75" onClick={() => setShowFullSizeModal(false)}>
+            <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75" onClick={() => setShowFullSizeModal(false)}>
                 <div className={`relative bg-white dark:bg-[rgb(var(--color-card))] rounded-lg shadow-xl overflow-hidden ${
                     document.mime_type === 'application/pdf' 
                         ? 'w-[95vw] max-w-6xl h-[90vh]' 
@@ -1021,7 +1021,7 @@ function DocumentStorageCardComponent({
                             variant="ghost"
                             size="sm"
                             onClick={() => setShowFullSizeModal(false)}
-                            className="bg-black bg-opacity-50 text-white hover:bg-opacity-75 rounded-full p-2"
+                            className="bg-black/50 text-white hover:bg-black/75 rounded-full p-2"
                         >
                             <X className="w-4 h-4" />
                         </Button>

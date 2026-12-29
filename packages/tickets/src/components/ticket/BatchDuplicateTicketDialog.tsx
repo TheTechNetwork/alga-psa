@@ -594,7 +594,7 @@ export default function BatchDuplicateTicketDialog({
 
         {source && step === 'review' && (
           <div className="space-y-4">
-            <dl id={`${idPrefix}-review-summary`} className="grid grid-cols-[auto,1fr] gap-x-4 gap-y-1 text-sm">
+            <dl id={`${idPrefix}-review-summary`} className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
               <dt className="text-gray-500">{t('batchDuplicate.summary.client', 'Client')}</dt>
               <dd>{source.client.name}</dd>
               {source.contact_group && (

@@ -294,7 +294,7 @@ const ScheduleCalendar: React.FC<ScheduleCalendarProps> = ({ headerActionsSlot, 
   const getWorkItemLabel = useScheduleWorkItemLabel();
 
   const Legend = () => (
-    <div className="flex justify-between items-center mb-4 p-2 rounded-lg bg-opacity-50">
+    <div className="flex justify-between items-center mb-4 p-2 rounded-lg">
       <div className="flex justify-center space-x-4 flex-1">
         {Object.entries(workItemFills).map(([type, fill]): React.JSX.Element => (
           <div key={type} className="flex items-center">
@@ -1582,7 +1582,7 @@ const ScheduleCalendar: React.FC<ScheduleCalendarProps> = ({ headerActionsSlot, 
             </div>
           )}
           {isLoading && (
-            <div className="absolute inset-0 bg-[rgb(var(--color-card))] bg-opacity-50 flex items-center justify-center z-10">
+            <div className="absolute inset-0 bg-[rgb(var(--color-card))] flex items-center justify-center z-10">
               {t('calendar.loading.overlay', { defaultValue: 'Loading...' })}
             </div>
           )}

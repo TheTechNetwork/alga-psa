@@ -1,7 +1,10 @@
 import type { Config } from "tailwindcss";
 import typography from '@tailwindcss/typography';
-import containerQueries from '@tailwindcss/container-queries';
 import { UI_HEIGHTS, UI_PADDINGS, UI_SPACING, UI_WIDTHS } from '../packages/ui/src/lib/uiSizes';
+
+// Tailwind 4 reads any `spacing` name as a logical width too, so `block` there would turn
+// `inline-block` into `inline-size: ...`. It goes to the keys that use it instead.
+const { block, ...spacing } = UI_SPACING;
 
 const config: Config = {
   darkMode: 'class',
@@ -31,7 +34,10 @@ const config: Config = {
     extend: {
       // The named sizes and distances; values in globals.css, rules in
       // docs/ui/design_guidelines.md ("Sizes and spacing").
-      spacing: UI_SPACING,
+      spacing,
+      gap: { block },
+      margin: { block },
+      space: { block },
       padding: UI_PADDINGS,
       height: UI_HEIGHTS,
       minHeight: UI_HEIGHTS,
@@ -220,7 +226,6 @@ const config: Config = {
 
   plugins: [
     typography,
-    containerQueries,
   ],
 };
 export default config;

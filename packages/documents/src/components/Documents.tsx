@@ -1685,7 +1685,7 @@ const Documents = ({
 
   const previewModal = (
     showPreviewModal && previewDocument && previewDocument.file_id && (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-75" onClick={() => setShowPreviewModal(false)}>
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75" onClick={() => setShowPreviewModal(false)}>
         <div className="relative max-w-7xl max-h-[90vh] w-full mx-4" onClick={(e) => e.stopPropagation()}>
           <button
             id={`${id}-preview-close`}

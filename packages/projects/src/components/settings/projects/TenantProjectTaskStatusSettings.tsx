@@ -683,7 +683,7 @@ export function TenantProjectTaskStatusSettings() {
 
                 {/* Icon Picker Modal */}
                 {showIconPicker && (
-                  <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50" onClick={() => setShowIconPicker(false)}>
+                  <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50" onClick={() => setShowIconPicker(false)}>
                     <div className="bg-white rounded-lg shadow-xl max-w-md w-full max-h-[65vh] overflow-hidden" onClick={(e) => e.stopPropagation()}>
                       <div className="px-3 py-2 border-b border-gray-200 flex items-center justify-between">
                         <h3 className="text-sm font-semibold">

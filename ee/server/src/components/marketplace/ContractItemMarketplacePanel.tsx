@@ -1105,7 +1105,7 @@ export default function ContractItemMarketplacePanel({
                           </div>
                           <ul className="list-disc space-y-0.5 pl-4">
                             {preview.reconciliation.holdDecision.holdReasons.map((r, i) => (
-                              <li key={`${r.code}-${i}`} className="break-words [overflow-wrap:anywhere]">
+                              <li key={`${r.code}-${i}`} className="[overflow-wrap:anywhere]">
                                 {r.message}
                               </li>
                             ))}

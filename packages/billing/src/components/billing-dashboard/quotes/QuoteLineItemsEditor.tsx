@@ -978,7 +978,7 @@ const QuoteLineItemsEditor: React.FC<QuoteLineItemsEditorProps> = ({
       </div>
 
       {isDiscountOpen && (
-        <div className="grid gap-3 rounded-md border border-dashed border-amber-300 bg-amber-50/40 dark:border-amber-700 dark:bg-amber-950/20 p-3 lg:grid-cols-[1fr,1fr,1fr,1fr,auto]">
+        <div className="grid gap-3 rounded-md border border-dashed border-amber-300 bg-amber-50/40 dark:border-amber-700 dark:bg-amber-950/20 p-3 lg:grid-cols-[1fr_1fr_1fr_1fr_auto]">
           <CustomSelect
             id="quote-discount-type"
             value={discountType}
