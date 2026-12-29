@@ -41,7 +41,7 @@ import { runWithReportExecutionClock } from '@alga-psa/reporting/lib/reportExecu
 import { monthOfRelativeRange, resolveRelativeRange } from '@alga-psa/reporting/actions/relativeRange';
 import { reportingActionErrorFrom } from '@alga-psa/reporting/actions/report-actions/reportingActionErrors';
 import { runHostedReport } from './hostedRunners';
-import { findReportRunner } from '@alga-psa/reporting/lib/schedulable/runtime';
+import { findReportRunner, type Translate } from '@alga-psa/reporting/lib/schedulable/runtime';
 import { serializeReportLinkContext } from '@alga-psa/reporting/lib/schedulable/reportLinkContext';
 import { reportDocumentHeader } from '@alga-psa/reporting/lib/schedulable/header';
 import { getServerTranslation } from '@alga-psa/ui/lib/i18n/serverOnly';
@@ -163,7 +163,7 @@ export async function reportScheduleSendHandler(
     // Attachments use the tenant language; stored errors carry message identifiers.
     // Covering email values use the resolved template's language per recipient.
     const documentLocale = await getTenantDefaultLocale(tenant, 'internal');
-    const { t } = await getServerTranslation(documentLocale as never, REPORTS_NAMESPACE);
+    const t = (await getServerTranslation(documentLocale as never, REPORTS_NAMESPACE)).t as unknown as Translate;
     const say = reportMessage;
 
     /** Record the run, bump the failure counters, and pause when told to. */
@@ -452,7 +452,7 @@ export async function reportScheduleSendHandler(
               : {}),
             ...(recipient.kind === 'contact' ? { contactId: recipient.id } : { userId: recipient.id }),
             templateProcessor: new LanguageAwareTemplateProcessor(knex, 'scheduled-report', async (language) => {
-              const { t: translate } = await getServerTranslation(language, REPORTS_NAMESPACE);
+              const translate = (await getServerTranslation(language, REPORTS_NAMESPACE)).t as unknown as Translate;
               const header = reportDocumentHeader(report.reportId, {
                 range, month, clientId, filters: parameters.filters ?? {}, t: translate, locale: language,
               });

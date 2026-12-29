@@ -336,6 +336,8 @@ export function CollaborativeEditor({
     const handleStatus = ({ status }: { status: ConnectionStatus }) => {
       setConnectionStatus(status);
       onConnectionStatusChangeRef.current?.(status);
+      // The provider only announces that it has synced, not that it lost it.
+      if (status !== 'connected') handleSynced({ state: false });
     };
 
     const handleSynced = ({ state }: { state: boolean }) => {
@@ -343,8 +345,8 @@ export function CollaborativeEditor({
       onSyncStateChangeRef.current?.(state);
     };
 
-    const handleUnsyncedChanges = (count: number) => {
-      setHasUnsyncedChanges(count > 0);
+    const handleUnsyncedChanges = ({ number }: { number: number }) => {
+      setHasUnsyncedChanges(number > 0);
     };
 
     const handleAwarenessChange = () => {
@@ -371,7 +373,7 @@ export function CollaborativeEditor({
     provider.on('awarenessChange', handleAwarenessChange);
     provider.on('authenticationFailed', handleAuthenticationFailed);
 
-    handleStatus({ status: provider.status as ConnectionStatus });
+    handleStatus({ status: provider.configuration.websocketProvider.status });
     handleSynced({ state: provider.synced });
     setHasUnsyncedChanges(provider.hasUnsyncedChanges);
     handleAwarenessChange();

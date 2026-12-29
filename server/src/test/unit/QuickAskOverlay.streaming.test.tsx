@@ -6,7 +6,7 @@ import path from 'node:path';
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 
 // The QuickAsk/Chat components reference i18n keys (e.g. quickAsk.inputAriaLabel,
 // quickAsk.ask, chat.send) WITHOUT a defaultValue, so the shared setup's mock --
@@ -87,7 +87,8 @@ vi.mock('next/image', () => ({
   default: () => null,
 }));
 
-vi.mock('lucide-react', () => ({
+vi.mock('lucide-react', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('lucide-react')>()),
   Search: () => null,
 }));
 

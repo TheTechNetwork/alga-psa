@@ -4,7 +4,7 @@
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 
 const searchParamsRef = vi.hoisted(() => ({ current: '' }));
 const routerReplaceMock = vi.hoisted(() => vi.fn());

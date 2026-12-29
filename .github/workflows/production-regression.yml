@@ -29,13 +29,13 @@ jobs:
     outputs:
       should_run: ${{ steps.select.outputs.should_run }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 2
           sparse-checkout: scripts
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
       - id: select
         run: node scripts/select-integration-tests.mjs
         env:
@@ -95,12 +95,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 32
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
       # This job only downloads TypeScript. Saving its npm cache under
       # the root lockfile key would crowd out full workspace installs.
       - name: Install the locked compiler for import analysis
@@ -115,7 +115,7 @@ jobs:
           PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
           PR_HEAD_SHA: ${{ github.event.pull_request.head.sha }}
           PUSH_BEFORE_SHA: ${{ github.event.before }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: regression-shadow-plan
           path: test-results/regression-shadow/plan.json
@@ -130,17 +130,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
-      - uses: actions/download-artifact@v4
+          node-version: '24'
+      - uses: actions/download-artifact@v8
         with:
           pattern: "{regression-shadow-plan,server-integration-shard-*,workspace-db-evidence,fresh-install-playwright-community,fresh-install-playwright-enterprise}"
           path: test-results/shadow-input
           merge-multiple: false
       - run: node scripts/regression-shadow.mjs score
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: regression-shadow-comparison
           path: test-results/regression-shadow/comparison.json
@@ -154,7 +154,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Only the candidate and diff base are needed. readChangedFiles
           # fetches the exact base when a multi-commit push goes further back.
@@ -166,9 +166,9 @@ jobs:
             /scripts/
             *.test.*
             *.spec.*
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
       - name: Check inventory index and materialized test files
         run: node scripts/verify-sparse-checkout.mjs inventory
       # Only collection/evidence bundles; image archives are intentionally absent.
@@ -176,7 +176,7 @@ jobs:
       - name: Download runner collection artifacts from this run
         if: needs.selection.outputs.should_run == 'true'
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: "{server-unit-execution,workspace-unit-${{ github.sha }},workspace-runtime-${{ github.sha }},server-colocated-${{ github.sha }},nx-tooling-${{ github.sha }},ui-kit-showcase-${{ github.sha }},enterprise-integration-${{ github.sha }},ai-gateway-${{ github.sha }},enterprise-unit-shard-1,enterprise-unit-shard-2,enterprise-unit-shard-3,server-integration-shard-1,server-integration-shard-2,server-integration-shard-3,server-integration-shard-4,citus-runtime,infrastructure-shard-1,infrastructure-shard-2,infrastructure-shard-3,workspace-db-evidence,fresh-install-api-community,temporal-readiness-execution,temporal-engine-execution,temporal-database-execution,mobile-execution,node-tooling-${{ github.sha }},appliance-node-${{ github.sha }},browser-discovery-${{ github.sha }},manual-test-inventory}"
           path: test-results/inventory-input
@@ -198,7 +198,7 @@ jobs:
         run: node scripts/verify-react-test-environment.mjs test-results/repository-inventory/react-test-environment.json
       - name: Preserve repository inventory
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: repository-inventory
           path: test-results/repository-inventory/
@@ -215,22 +215,22 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Only the candidate and diff base are needed. readChangedFiles
           # fetches the exact base when a multi-commit push goes further back.
           fetch-depth: 2
           # Git retains the complete tracked inventory in the index.
           sparse-checkout: scripts
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
       # Fetch verdicts in parallel. Keep each under its exact artifact
       # name so the verifier can reject any missing or stale evidence.
       - name: Download execution verdicts
         if: always()
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: "{server-unit-aggregate,node-workflow-gate-${{ github.sha }},workspace-execution-gate,integration-execution-gate,infrastructure-execution-evidence,workspace-db-aggregate,fresh-install-execution-gate,temporal-execution-gate,citus-aggregate,supported-upgrade-execution,supported-citus-upgrade-execution,teams-development-execution,microsoft-callback-execution,repository-inventory}"
           path: test-results/readiness-input
@@ -243,7 +243,7 @@ jobs:
           TIER1_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
       - name: Preserve readiness decision
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: production-regression-readiness-${{ github.sha }}
           path: test-results/production-readiness/

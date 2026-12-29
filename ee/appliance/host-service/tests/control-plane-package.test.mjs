@@ -13,11 +13,11 @@ test('control-plane image packages existing setup/status UI and API contracts', 
   const readme = fs.readFileSync(path.join(controlPlaneDir, 'README.md'), 'utf8');
   const runtimePackage = JSON.parse(fs.readFileSync(path.join(repoRoot, 'ee', 'appliance', 'host-service', 'package.json'), 'utf8'));
 
-  assert.match(dockerfile, /FROM node:22-alpine AS ui-build/);
+  assert.match(dockerfile, /FROM node:24-alpine AS ui-build/);
   assert.match(dockerfile, /WORKDIR \/workspace\/ee\/appliance\/status-ui/);
   assert.match(dockerfile, /RUN npm ci/);
   assert.match(dockerfile, /RUN npm run build/);
-  assert.match(dockerfile, /FROM node:22-alpine AS runtime/);
+  assert.match(dockerfile, /FROM node:24-alpine AS runtime/);
   assert.match(dockerfile, /apk add --no-cache bash curl kubectl/);
   assert.match(dockerfile, /https:\/\/fluxcd\.io\/install\.sh/);
   assert.match(dockerfile, /ENV ALGA_APPLIANCE_STATUS_UI_DIR=\/opt\/alga-appliance\/status-ui\/dist/);

@@ -57,7 +57,7 @@ export function replay(run, jobs, { browserSeconds, overlapDiscovery }) {
   // Hold the inventory/readiness tail, queues and all competing gates fixed.
   // Model only checkout + installation on Tier 1. Leave independent Vitest
   // collection, artifact downloads and all final checks on the critical path.
-  const prepare = tier1 ? ['Run actions/checkout@v4', 'Install tooling for independent affected collection']
+  const prepare = tier1 ? ['Run actions/checkout@v7', 'Install tooling for independent affected collection']
     .reduce((sum, name) => sum + duration(one(integration.steps, name)), 0) : 0;
   requireData(prepare >= 0 && prepare <= duration(integration), 'Invalid verification timing');
   const hidden = overlapDiscovery ? Math.min(prepare, lastShard - Math.min(...shards.map(j => elapsed(j.started_at)))) : 0;

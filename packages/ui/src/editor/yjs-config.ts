@@ -1,5 +1,5 @@
 import * as Y from 'yjs';
-import { HocuspocusProvider, HocuspocusProviderWebsocket, type HocuspocusProviderWebsocketConfiguration } from '@hocuspocus/provider';
+import { HocuspocusProvider, type HocuspocusProviderWebsocketConfiguration } from '@hocuspocus/provider';
 
 /**
  * Build the Hocuspocus WebSocket URL.
@@ -35,53 +35,42 @@ export function getHocuspocusUrl(): string {
   return 'ws://localhost:1234';
 }
 
-type YjsProviderOptions = {
+type HocuspocusConnectionOptions = Pick<
+  Partial<HocuspocusProviderWebsocketConfiguration>,
+  'delay' | 'initialDelay' | 'factor' | 'maxAttempts' | 'minDelay' | 'maxDelay' | 'jitter'
+>;
+
+type YjsProviderOptions = HocuspocusConnectionOptions & {
+  /** Sent in the query string of the socket URL. */
   parameters?: Record<string, string>;
   token?: string | (() => string) | (() => Promise<string>) | null;
   connect?: boolean;
-  preserveConnection?: boolean;
-  delay?: number;
-  initialDelay?: number;
-  factor?: number;
-  maxAttempts?: number;
-  maxDelay?: number;
-  jitter?: boolean;
-  websocketOptions?: Partial<HocuspocusProviderWebsocketConfiguration>;
 };
 
+/** Adds query parameters to the socket URL, where the server's hooks read them. */
+export function withSocketParameters(url: string, parameters: Record<string, string> = {}): string {
+  const query = new URLSearchParams(parameters).toString();
+  return query ? `${url.replace(/\/+$/, '')}?${query}` : url;
+}
+
 export const createYjsProvider = (roomName: string, options: YjsProviderOptions = {}) => {
+  const { parameters, token, connect, ...connectionOptions } = options;
   const ydoc = new Y.Doc();
-  const url = getHocuspocusUrl();
-  const websocketProvider = options.websocketOptions
-    ? new HocuspocusProviderWebsocket({
-      url,
-      parameters: options.parameters ?? {},
-      ...options.websocketOptions,
-    })
-    : undefined;
-  const provider = new HocuspocusProvider({
-    url,
+  // The provider creates and owns this socket, so connect(), disconnect() and
+  // destroy() act on it. `autoConnect` reaches the socket but is missing from
+  // the provider's own option types.
+  const configuration: ConstructorParameters<typeof HocuspocusProvider>[0] & { autoConnect: boolean } = {
+    ...connectionOptions,
+    url: withSocketParameters(getHocuspocusUrl(), parameters),
     name: roomName,
     document: ydoc,
-    parameters: options.parameters ?? {},
-    token: options.token ?? null,
-    connect: options.connect ?? true,
-    preserveConnection: options.preserveConnection ?? true,
-    delay: options.delay,
-    initialDelay: options.initialDelay,
-    factor: options.factor,
-    maxAttempts: options.maxAttempts,
-    maxDelay: options.maxDelay,
-    jitter: options.jitter,
-    ...(websocketProvider ? { websocketProvider } : {}),
-  } as any);
+    token: token ?? null,
+    autoConnect: connect ?? true,
+  };
+  const provider = new HocuspocusProvider(configuration);
 
-  // provider.destroy() only detaches from its socket, which then stays open (or
-  // reconnects) with its connection-check interval running. Callers that are
-  // done with the connection call this instead.
   const destroy = () => {
     provider.destroy();
-    provider.configuration.websocketProvider.destroy();
     ydoc.destroy();
   };
 

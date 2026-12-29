@@ -152,7 +152,7 @@ export const connectStripeAction = withAuth(async (
 
     try {
       // Test the API key by fetching account info
-      await stripe.accounts.retrieve();
+      await stripe.accounts.retrieve(null);
     } catch (stripeError: any) {
       if (stripeError.type === 'StripeAuthenticationError') {
         return { success: false, error: 'Invalid Stripe secret key' };
@@ -503,7 +503,7 @@ export const testStripeConnectionAction = withAuth(async (user, { tenant }): Pro
     });
 
     // Test by fetching account info
-    const account = await stripe.accounts.retrieve();
+    const account = await stripe.accounts.retrieve(null);
 
     return {
       success: true,

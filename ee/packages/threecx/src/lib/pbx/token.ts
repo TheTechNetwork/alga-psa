@@ -80,7 +80,7 @@ class RedisTokenStore implements ThreecxTokenStore {
   constructor(private readonly client: RedisClientType) {}
 
   async get(key: string): Promise<string | null> {
-    return this.client.get(key);
+    return (await this.client.get(key)) as string | null;
   }
 
   async setWithTtl(key: string, value: string, ttlSeconds: number): Promise<void> {

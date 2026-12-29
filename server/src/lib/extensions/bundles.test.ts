@@ -1,0 +1,20 @@
+import { it, expect, vi } from 'vitest';
+import { create } from 'tar';
+import { mkdtempSync, mkdirSync, writeFileSync, readdirSync, readFileSync, createReadStream } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+const h = vi.hoisted(() => ({ file: '' }));
+vi.mock('@aws-sdk/client-s3', async (o) => ({ ...(await o<any>()), S3Client: class { async send() { return { Body: createReadStream(h.file) }; } } }));
+it('extracts the requested subtree of a gzipped bundle without its top directory', async () => {
+  const d = mkdtempSync(join(tmpdir(), 'alga-bundle-'));
+  mkdirSync(join(d, 'ui/a'), { recursive: true });
+  writeFileSync(join(d, 'ui/a/i.html'), 'hi'); writeFileSync(join(d, 'manifest.json'), '{}');
+  await create({ gzip: true, file: join(d, 'b.tgz'), cwd: d }, ['ui', 'manifest.json']);
+  h.file = join(d, 'b.tgz');
+  Object.assign(process.env, { EXT_BUNDLE_STORE_URL: 's3://b/x', STORAGE_S3_BUCKET: 'b', STORAGE_S3_BUNDLE_BUCKET: 'b', STORAGE_S3_ENDPOINT: 'http://x', STORAGE_S3_ACCESS_KEY: 'a', STORAGE_S3_SECRET_KEY: 'b' });
+  const { extractSubtree } = await import('./bundles');
+  await extractSubtree('sha256:aa', 'ui', join(d, 'out'));
+  expect(readdirSync(join(d, 'out'))).toContain('a');
+  expect(readdirSync(join(d, 'out'))).not.toContain('manifest.json');
+  expect(readFileSync(join(d, 'out/a/i.html'), 'utf8')).toBe('hi');
+});

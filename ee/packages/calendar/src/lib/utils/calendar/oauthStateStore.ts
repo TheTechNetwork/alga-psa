@@ -95,7 +95,7 @@ export async function consumeCalendarOAuthState(
   try {
     const client = await getRedisClient();
     if (client) {
-      const raw = await client.get(key);
+      const raw = (await client.get(key)) as string | null;
       if (raw) {
         await client.del(key).catch(() => {});
         try {

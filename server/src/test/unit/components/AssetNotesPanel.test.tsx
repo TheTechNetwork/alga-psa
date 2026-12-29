@@ -4,7 +4,7 @@
 import React from 'react';
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import { ContentCardVariantProvider } from '@alga-psa/ui/components';
 
 (globalThis as unknown as { React?: typeof React }).React = React;

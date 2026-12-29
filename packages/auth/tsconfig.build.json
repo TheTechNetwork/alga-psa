@@ -15,8 +15,8 @@
     "emitDeclarationOnly": true,
     "outDir": "./dist",
     "rootDir": "./src",
-    "baseUrl": ".",
-    "paths": {}
+    "paths": {},
+    "types": ["*"]
   },
   "include": ["src/**/*"],
   "exclude": [

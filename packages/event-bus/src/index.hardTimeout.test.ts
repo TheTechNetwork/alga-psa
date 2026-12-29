@@ -9,9 +9,10 @@ const realDateNow = Date.now.bind(Date);
 
 type FakeRedisClient = EventEmitter & {
   isOpen: boolean;
-  executeIsolated: <T>(callback: (reader: FakeRedisClient) => Promise<T>) => Promise<T>;
+  duplicate: () => FakeRedisClient;
   connect: () => Promise<void>;
   disconnect: () => void;
+  destroy: () => void;
   quit: () => Promise<void>;
   xGroupCreate: () => Promise<void>;
   xReadGroup: (...args: any[]) => Promise<any>;
@@ -19,7 +20,7 @@ type FakeRedisClient = EventEmitter & {
   xPending: () => Promise<{ pending: number }>;
   xPendingRange: () => Promise<any[]>;
   xClaim: () => Promise<any>;
-  sIsMember: () => Promise<boolean>;
+  sIsMember: () => Promise<number>;
   sAdd: () => Promise<number>;
   expire: () => Promise<number>;
 };
@@ -38,23 +39,24 @@ describe('EventBus Redis consumer hard-timeout', () => {
 
   it('resets the Redis client if xReadGroup hangs beyond the hard timeout', { timeout: 45_000 }, async () => {
     const createdClients: FakeRedisClient[] = [];
-    const leasedReaders: FakeRedisClient[] = [];
+    const blockingReaders: FakeRedisClient[] = [];
 
     vi.doMock('redis', () => {
       return {
         createClient: () => {
           const client = new EventEmitter() as FakeRedisClient;
-          client.executeIsolated = async callback => {
+          client.duplicate = () => {
             let rejectRead: ((error: Error) => void) | undefined;
             const reader = new EventEmitter() as FakeRedisClient;
-            reader.isOpen = true;
+            reader.isOpen = false;
+            reader.connect = vi.fn(async () => { reader.isOpen = true; });
             reader.xReadGroup = vi.fn(() => new Promise((_resolve, reject) => { rejectRead = reject; }));
-            reader.disconnect = vi.fn(() => {
+            reader.destroy = vi.fn(() => {
               reader.isOpen = false;
-              rejectRead?.(new Error('Synthetic isolated reader disconnected'));
+              rejectRead?.(new Error('Synthetic blocking reader disconnected'));
             });
-            leasedReaders.push(reader);
-            return callback(reader);
+            blockingReaders.push(reader);
+            return reader;
           };
 
           client.connect = vi.fn(async () => {
@@ -63,7 +65,7 @@ describe('EventBus Redis consumer hard-timeout', () => {
           });
 
           client.disconnect = vi.fn(() => {
-            expect(leasedReaders.every(reader => !reader.isOpen)).toBe(true);
+            expect(blockingReaders.every(reader => !reader.isOpen)).toBe(true);
             client.emit('end');
           });
 
@@ -76,11 +78,11 @@ describe('EventBus Redis consumer hard-timeout', () => {
           client.xPending = vi.fn(async () => ({ pending: 0 }));
           client.xPendingRange = vi.fn(async () => []);
           client.xClaim = vi.fn(async () => undefined);
-          client.sIsMember = vi.fn(async () => false);
+          client.sIsMember = vi.fn(async () => 0);
           client.sAdd = vi.fn(async () => 1);
           client.expire = vi.fn(async () => 1);
 
-          // Reads must use the leased reader, never the publishing connection.
+          // Reads must use the separate reader, never the publishing connection.
           client.xReadGroup = vi.fn(async () => { throw new Error('Blocking read used publishing connection'); });
 
           createdClients.push(client);
@@ -116,10 +118,10 @@ describe('EventBus Redis consumer hard-timeout', () => {
 
     expect(createdClients.length).toBeGreaterThanOrEqual(2);
     expect(createdClients[0].disconnect).toHaveBeenCalled();
-    expect(leasedReaders[0].disconnect).toHaveBeenCalledOnce();
-    expect(leasedReaders[0].isOpen).toBe(false);
+    expect(blockingReaders[0].destroy).toHaveBeenCalledOnce();
+    expect(blockingReaders[0].isOpen).toBe(false);
 
     await eventBus.close();
-    expect(leasedReaders.every(reader => !reader.isOpen)).toBe(true);
+    expect(blockingReaders.every(reader => !reader.isOpen)).toBe(true);
   });
 });

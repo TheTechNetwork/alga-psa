@@ -17,7 +17,7 @@ if (files) {
     renameSync(path + '.prepared', path);
     assert.deepEqual(readFileSync(path), candidate);
   }
-  console.log('Using verified Next 16.4.6 trace optimizations');
+  console.log('Using verified Next 16.5.3 trace optimizations');
 } else {
   console.warn('::warning::Unreviewed Next version, using stock tracing');
 }

@@ -10,7 +10,7 @@
 import React from 'react';
 import { cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 
 const mocks = vi.hoisted(() => ({
   fetchInvoicesPaginated: vi.fn(),
@@ -60,8 +60,8 @@ vi.mock('@alga-psa/ui/components/DropdownMenu', () => ({
 }));
 vi.mock('react-resizable-panels', () => ({
   Panel: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
-  PanelGroup: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
-  PanelResizeHandle: () => null,
+  Group: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
+  Separator: () => null,
 }));
 vi.mock('../src/components/billing-dashboard/invoicing/InvoicePreviewPanel', () => ({ default: () => null }));
 vi.mock('../src/components/billing-dashboard/invoicing/SendInvoiceEmailDialog', () => ({ SendInvoiceEmailDialog: () => null }));

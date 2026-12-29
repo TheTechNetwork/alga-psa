@@ -21,7 +21,7 @@ export function createScopeResolver(
 ): (db?: Knex) => Promise<CatalogScope> {
   return async (db) => {
     const livemode = stripeLivemodeFromSecretKey(secretKey);
-    const stripeAccount = await loadDatabaseAccount?.(livemode, db) || env.STRIPE_ACCOUNT_ID || (await stripe.accounts.retrieve()).id;
+    const stripeAccount = await loadDatabaseAccount?.(livemode, db) || env.STRIPE_ACCOUNT_ID || (await stripe.accounts.retrieve(null)).id;
     if (!stripeAccount) throw new Error('Stripe account id could not be determined');
     return { stripeAccount, livemode };
   };

@@ -20,16 +20,16 @@
   "dependencies": {
     "@alga-psa/ee-threecx": "*",
     "@alga-psa/emulator-host": "*",
-    "express": "^5.1.0",
-    "ws": "^8.21.0",
+    "express": "^5.3.0",
+    "ws": "^8.23.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "@types/express": "^5.0.3",
-    "@types/node": "^22.0.0",
-    "@types/ws": "^8.18.1",
-    "tsup": "^8.0.0",
-    "typescript": "^5.7.3",
-    "vitest": "^4.1.9"
+    "@types/express": "^5.0.6",
+    "@types/node": "^26.6.12",
+    "@types/ws": "^8.18.2",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }

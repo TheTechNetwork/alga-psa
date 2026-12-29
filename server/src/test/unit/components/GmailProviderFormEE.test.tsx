@@ -5,7 +5,7 @@ import React from 'react';
 import { screen, waitFor, cleanup } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi, describe, it, expect, beforeEach, afterEach } from 'vitest';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import { GmailProviderForm } from '@ee/components/GmailProviderForm';
 import { renderWithProviders } from '../../utils/testWrapper';
 

@@ -16,7 +16,7 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import { ClientPickerSearchProvider } from '@alga-psa/ui/context';
 
 (globalThis as unknown as { React?: typeof React }).React = React;

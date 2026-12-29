@@ -24,14 +24,14 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # A completed PR can contain untrusted code. Reconcile using the
           # repository's maintained code, never the triggering head or artifact.
           ref: ${{ github.event.repository.default_branch }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
       - name: Collect CI identities and existing metric rows
         run: node scripts/collect-browser-metric-executions.mjs "$RUNNER_TEMP/browser-metric-executions.json" "$RUNNER_TEMP/browser-metric-collection.json"
         env:
@@ -50,7 +50,7 @@ jobs:
         run: node scripts/reconcile-browser-metric-executions.mjs "$RUNNER_TEMP/browser-metric-executions.json" "$RUNNER_TEMP/browser-metric-reconciliation.json"
       - name: Preserve collection diagnostics and reconciliation report
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: browser-metric-reconciliation-${{ github.run_id }}-${{ github.run_attempt }}
           path: |

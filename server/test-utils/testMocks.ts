@@ -131,40 +131,43 @@ export function mockNextHeaders(tenantId?: string) {
   return mockHeaders;
 }
 
+const nextAuthSession = vi.hoisted(() => ({
+  userId: 'mock-user-id',
+  tenantId: '11111111-1111-1111-1111-111111111111',
+}));
+
+vi.mock('next-auth/next', () => ({
+  getServerSession: vi.fn(() => Promise.resolve({
+    user: {
+      id: nextAuthSession.userId,
+      tenant: nextAuthSession.tenantId
+    },
+  })),
+}));
+
+vi.mock('@/app/api/auth/[...nextauth]/options', () => ({
+  options: {},
+}));
+
+vi.mock('next/cache', () => ({
+  revalidatePath: vi.fn(),
+  revalidateTag: vi.fn(),
+  // Pass-through: callers get the wrapped function without Next's cache layer.
+  unstable_cache: vi.fn(
+    (fn: (...args: unknown[]) => unknown) =>
+      (...args: unknown[]) =>
+        fn(...args)
+  ),
+}));
+
 /**
- * Sets up next-auth session mock
+ * Sets the user the next-auth session mock returns
  * @param userId Optional user ID for the session
  * @param tenantId Optional tenant ID for the session
  */
 export function mockNextAuth(userId: string = 'mock-user-id', tenantId: string = '11111111-1111-1111-1111-111111111111') {
-  vi.mock('next-auth/next', () => ({
-    getServerSession: vi.fn(() => Promise.resolve({
-      user: {
-        id: userId,
-        tenant: tenantId
-      },
-    })),
-  }));
-
-  vi.mock('@/app/api/auth/[...nextauth]/options', () => ({
-    options: {},
-  }));
-}
-
-/**
- * Sets up next/cache mock
- */
-export function mockNextCache() {
-  vi.mock('next/cache', () => ({
-    revalidatePath: vi.fn(),
-    revalidateTag: vi.fn(),
-    // Pass-through: callers get the wrapped function without Next's cache layer.
-    unstable_cache: vi.fn(
-      (fn: (...args: unknown[]) => unknown) =>
-        (...args: unknown[]) =>
-          fn(...args)
-    ),
-  }));
+  nextAuthSession.userId = userId;
+  nextAuthSession.tenantId = tenantId;
 }
 
 /**
@@ -244,7 +247,6 @@ export function setupCommonMocks(options: {
 
   mockNextHeaders(tenantId);
   mockNextAuth(userId, tenantId);
-  mockNextCache();
   mockRBAC(options.permissionCheck);
   setMockUser(user, options.permissions ?? permissionRef.value);
   sessionUserRef.user = {

@@ -13,7 +13,7 @@
 import React from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import { CurrencyFormatProvider } from '@alga-psa/ui/lib';
 import type { IProjectBillingConfig } from '@alga-psa/types';
 

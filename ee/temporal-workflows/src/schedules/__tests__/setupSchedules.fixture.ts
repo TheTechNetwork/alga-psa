@@ -1,28 +1,28 @@
-import { beforeEach, vi } from 'vitest';
+import { beforeEach, vi, type Mock } from 'vitest';
 import {
   MARKETING_EXPIRE_STALE_TARGETS_JOB,
   MARKETING_FLIP_DUE_POSTS_JOB,
   MARKETING_SEND_SEQUENCE_STEPS_JOB,
 } from '@alga-psa/marketing/lib/marketingJobContract';
 
-const delayMock = vi.hoisted(() => vi.fn());
+const delayMock = vi.hoisted((): Mock => vi.fn());
 vi.mock('node:timers/promises', async (importOriginal) => ({
   ...await importOriginal<typeof import('node:timers/promises')>(),
   setTimeout: delayMock,
 }));
 
-const describeScheduleMock = vi.fn();
-const describeWorkflowMock = vi.fn();
-const describeNamespaceMock = vi.fn();
+const describeScheduleMock: Mock = vi.fn();
+const describeWorkflowMock: Mock = vi.fn();
+const describeNamespaceMock: Mock = vi.fn();
 const adminConnectionMock = vi.fn<() => Promise<unknown>>(async () => ({
   schema: { hasTable: vi.fn(async () => false) },
 }));
 const runningExecutions = new Set<string>();
-const scheduleCreateMock = vi.fn();
-const scheduleUpdateMock = vi.fn();
-const scheduleDeleteMock = vi.fn();
-const scheduleTriggerMock = vi.fn();
-const scheduleListMock = vi.fn();
+const scheduleCreateMock: Mock = vi.fn();
+const scheduleUpdateMock: Mock = vi.fn();
+const scheduleDeleteMock: Mock = vi.fn();
+const scheduleTriggerMock: Mock = vi.fn();
+const scheduleListMock: Mock = vi.fn();
 const connectMock = vi.fn(async () => ({ close: vi.fn() }));
 const events: string[] = [];
 const knownScheduleIds = new Set<string>();

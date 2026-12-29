@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { randomUUID } from 'node:crypto';
 import type { Knex } from 'knex';
-import fc from 'fast-check';
+import * as fc from 'fast-check';
 import counterexample from './fixtures/financialStateCounterexample.json';
 import { createWorkspaceTestDbConnection } from '../../db/test-utils/workspaceConnection';
 import type { AccountingExternalChange, IUser } from '@alga-psa/types';

@@ -54,7 +54,7 @@ describe('workflow runtime entrypoint boundaries', () => {
   it.each(['bootstrap', 'worker'] as const)(
     '%s registers AI without loading its provider, then delegates inference on execution',
     async (entry) => {
-      const runtime = await import(entry === 'bootstrap' ? '../bootstrap' : '../worker');
+      const runtime = await (entry === 'bootstrap' ? import('../bootstrap') : import('../worker'));
       runtime.initializeWorkflowRuntimeV2();
       runtime.initializeWorkflowRuntimeV2();
 
@@ -84,7 +84,7 @@ describe('workflow runtime entrypoint boundaries', () => {
       const unavailable = new Error('AI provider unavailable');
       inference.run.mockRejectedValue(unavailable);
 
-      const runtime = await import(entry === 'bootstrap' ? '../bootstrap' : '../worker');
+      const runtime = await (entry === 'bootstrap' ? import('../bootstrap') : import('../worker'));
       runtime.initializeWorkflowRuntimeV2();
 
       expect(runtime.getActionRegistryV2().get('ninjaone.devices.find', 1)).toBeDefined();

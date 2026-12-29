@@ -36,33 +36,36 @@ app.prepare().then(() => {
   });
 
   // Set up WebSocket proxy for Socket.IO
-  const wsProxy = createProxyMiddleware('/socket.io', {
+  const wsProxy = createProxyMiddleware({
+    pathFilter: '/socket.io',
     target: API_BASE,
     ws: true,
     changeOrigin: true,
-    logLevel: 'debug',
-    onProxyReq: (proxyReq, req, res) => {
-      console.log(`[WS-PROXY] Proxying WebSocket request: ${req.url} -> ${API_BASE}${req.url}`);
-    },
-    onProxyRes: (proxyRes, req, res) => {
-      console.log(`[WS-PROXY] Received response: ${proxyRes.statusCode} for ${req.url}`);
-    },
-    onError: (err, req, res) => {
-      console.error(`[WS-PROXY-ERROR] WebSocket proxy error for ${req.url}:`, err.message);
-      console.error(`[WS-PROXY-ERROR] Stack trace:`, err.stack);
-    },
-    onProxyReqWs: (proxyReq, req, socket, options, head) => {
-      console.log(`[WS-PROXY] WebSocket upgrade request: ${req.url}`);
-      console.log(`[WS-PROXY] Headers:`, req.headers);
-    },
-    onOpen: (proxySocket) => {
-      console.log('[WS-PROXY] WebSocket connection opened');
-      proxySocket.on('data', (data) => {
-        console.log(`[WS-PROXY] Data received: ${data.toString().substring(0, 100)}...`);
-      });
-    },
-    onClose: (res, socket, head) => {
-      console.log('[WS-PROXY] WebSocket connection closed');
+    logger: console,
+    on: {
+      proxyReq: (proxyReq, req, res) => {
+        console.log(`[WS-PROXY] Proxying WebSocket request: ${req.url} -> ${API_BASE}${req.url}`);
+      },
+      proxyRes: (proxyRes, req, res) => {
+        console.log(`[WS-PROXY] Received response: ${proxyRes.statusCode} for ${req.url}`);
+      },
+      error: (err, req, res) => {
+        console.error(`[WS-PROXY-ERROR] WebSocket proxy error for ${req.url}:`, err.message);
+        console.error(`[WS-PROXY-ERROR] Stack trace:`, err.stack);
+      },
+      proxyReqWs: (proxyReq, req, socket, options, head) => {
+        console.log(`[WS-PROXY] WebSocket upgrade request: ${req.url}`);
+        console.log(`[WS-PROXY] Headers:`, req.headers);
+      },
+      open: (proxySocket) => {
+        console.log('[WS-PROXY] WebSocket connection opened');
+        proxySocket.on('data', (data) => {
+          console.log(`[WS-PROXY] Data received: ${data.toString().substring(0, 100)}...`);
+        });
+      },
+      close: (res, socket, head) => {
+        console.log('[WS-PROXY] WebSocket connection closed');
+      }
     }
   });
 

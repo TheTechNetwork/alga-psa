@@ -91,7 +91,7 @@ export function toBillingView(sub: Stripe.Subscription, env: NodeJS.ProcessEnv =
     seat_quantity: item?.quantity ?? null,
     per_seat_item_id: item?.id ?? null,
     price_id: item?.price?.id ?? null,
-    interval: interval === 'month' || interval === 'year' ? interval : null,
+    interval: interval === 'month' || interval === 'year' ? (interval as 'month' | 'year') : null,
     customer_id: customerId,
     dashboard_subscription_url: dashboardUrl(sub.livemode, `subscriptions/${sub.id}`),
     dashboard_customer_url: customerId ? dashboardUrl(sub.livemode, `customers/${customerId}`) : null,

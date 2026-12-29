@@ -145,7 +145,7 @@ function toUtcMidnightIso(date: Temporal.PlainDate): ISO8601String {
 }
 
 function epochDay(date: Temporal.PlainDate): number {
-  return date.toZonedDateTime({ timeZone: 'UTC', plainTime: '00:00' }).epochSeconds / 86400;
+  return date.toZonedDateTime({ timeZone: 'UTC', plainTime: '00:00' }).epochMilliseconds / 86_400_000;
 }
 
 function monthsPerCycleFor(cycle: BillingCycleType): number {

@@ -10,7 +10,7 @@
  */
 import React from 'react';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const contractActionMocks = vi.hoisted(() => ({

@@ -12,7 +12,7 @@
 import React from 'react';
 import { act, cleanup, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 
 const PRESETS = [
   { preset_id: 'weekly-own', preset_name: 'Weekly retainer', contract_line_type: 'Fixed', billing_frequency: 'weekly', cadence_owner: 'contract' },

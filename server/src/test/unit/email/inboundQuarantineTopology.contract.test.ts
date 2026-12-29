@@ -136,7 +136,7 @@ describe('conversation admission resolves from Community source', () => {
       expect(read(`${sharedEmail}/inboundEmailCoreProcessor.ts`)).toContain('await processInboundEmailInApp(');
     }
     if (entrypoint.startsWith('services/')) {
-      expect(options.paths?.['@enterprise/*']).toEqual(['packages/ee/src/*']);
+      expect(options.paths?.['@enterprise/*']).toEqual(['../../packages/ee/src/*']);
     }
     expect(read(`${sharedEmail}/ticketConversationInboundAdmission.ts`)).not.toContain('@enterprise');
   });

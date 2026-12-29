@@ -19,10 +19,10 @@ jobs:
     env:
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
           cache-dependency-path: |
             package-lock.json
@@ -42,7 +42,7 @@ jobs:
         run: node scripts/collect-browser-test-inventory.mjs
       - name: Preserve collection evidence and import diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: browser-discovery-${{ github.sha }}
           path: test-results/browser-discovery/
@@ -65,10 +65,10 @@ jobs:
     timeout-minutes: 22
 
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
           cache-dependency-path: |
             package-lock.json
@@ -118,7 +118,7 @@ jobs:
         run: node scripts/run-node-tooling-tests.mjs
       - name: Preserve execution evidence and failure diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: node-tooling-${{ github.sha }}
           path: test-results/node-tooling/
@@ -130,10 +130,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
           cache-dependency-path: |
             package-lock.json
@@ -147,14 +147,14 @@ jobs:
       - run: npm --prefix ee/appliance/status-ui ci
       - run: npm --prefix ee/appliance/host-service ci
       - uses: ./.github/actions/install-ripgrep
-      - uses: azure/setup-helm@v4
+      - uses: azure/setup-helm@v5
         with:
           version: v3.17.3
       - name: Build status UI and run every appliance Node test
         run: node scripts/run-appliance-tests.mjs
       - name: Preserve appliance execution evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: appliance-node-${{ github.sha }}
           path: test-results/appliance/
@@ -168,26 +168,26 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
       - uses: ./.github/actions/install-ripgrep
       - name: Download node-tooling reports from this candidate run
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: node-tooling-${{ github.sha }}
           path: test-results/node-workflow-input/node-tooling-${{ github.sha }}
       - name: Download appliance-node reports from this candidate run
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: appliance-node-${{ github.sha }}
           path: test-results/node-workflow-input/appliance-node-${{ github.sha }}
       - name: Download browser-discovery reports from this candidate run
         continue-on-error: true
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: browser-discovery-${{ github.sha }}
           path: test-results/node-workflow-input/browser-discovery-${{ github.sha }}
@@ -198,7 +198,7 @@ jobs:
           NODE_WORKFLOW_JOBS: ${{ toJSON(needs) }}
       - name: Preserve aggregate verdict
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: node-workflow-gate-${{ github.sha }}
           path: test-results/node-workflow-gate/

@@ -56,10 +56,6 @@ export function startDocumentRoomConnection(
   issueCredential: () => Promise<DocumentRoomCredential>,
   onRenewalFailure: (error: unknown) => void,
 ): { ready: Promise<void>; stop: () => void } {
-  // This lifecycle owns the socket. Hocuspocus only authenticates a document
-  // once per socket, so disconnect must close it before rotating credentials.
-  provider.setConfiguration({ preserveConnection: false });
-
   let stopped = false;
   let renewalTimer: ReturnType<typeof setTimeout> | undefined;
   let retryTimer: ReturnType<typeof setTimeout> | undefined;
@@ -80,7 +76,12 @@ export function startDocumentRoomConnection(
     provider.off('authenticationFailed', handleAuthenticationFailed);
   };
 
-  const handleAuthenticationFailed = () => stop();
+  // A rejected credential is terminal. Without closing the socket it would stay
+  // open unauthenticated and offer the same credential again after a drop.
+  const handleAuthenticationFailed = () => {
+    stop();
+    provider.disconnect();
+  };
   provider.on('authenticationFailed', handleAuthenticationFailed);
 
   const scheduleRenewal = (expiresAt: number) => {
@@ -114,7 +115,7 @@ export function startDocumentRoomConnection(
       const credential = await issueCredential();
       if (stopped) return;
 
-      provider.setConfiguration({ token: credential.token });
+      provider.configuration.token = credential.token;
       if (!initial) {
         await waitForSocketClose(provider, cancel => { cancelSocketWait = cancel; });
         cancelSocketWait = undefined;

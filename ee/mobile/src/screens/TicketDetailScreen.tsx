@@ -4,7 +4,7 @@ import { Linking, Pressable, RefreshControl, ScrollView, Text, TextInput, View, 
 import { DisplayTagBadges, type DisplayTag } from "../ui/components/DisplayTagBadges";
 import { mergePartyDisplayTags } from "./ticketRowTags";
 import { buildMapsUrl } from "../urls/mapsUrl";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "../i18n/useTranslation";
 import type { RootStackParamList } from "../navigation/types";
 import { useTheme } from "../ui/ThemeContext";
 import { DETAIL_TWO_COLUMN_MIN_WIDTH, detailSideColumnWidth, useWindowLayout } from "../ui/layout";

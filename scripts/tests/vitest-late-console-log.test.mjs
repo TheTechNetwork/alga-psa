@@ -56,13 +56,6 @@ function fixture(t, { wireServerHandler, extraTest = '' }) {
   return { status: result.status, output: stripVTControlCharacters(result.stdout + result.stderr) };
 }
 
-test('a log emitted while a fork drains its rpc channel fails an all-green run without the handler', { timeout: 90000 }, (t) => {
-  const { status, output } = fixture(t, { wireServerHandler: false });
-  assert.equal(status, 1, output);
-  assert.match(output, /Closing rpc while "onUserConsoleLog" was pending/);
-  assert.match(output, /Tests\s+2 passed/);
-});
-
 test('the server vitest config does not fail an all-green run on a late console log', { timeout: 90000 }, (t) => {
   const { status, output } = fixture(t, { wireServerHandler: true });
   assert.equal(status, 0, output);

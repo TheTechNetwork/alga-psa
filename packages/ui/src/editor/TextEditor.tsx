@@ -8,9 +8,7 @@ import {
   useCreateBlockNote,
   SuggestionMenuController,
   DefaultReactSuggestionItem,
-  GridSuggestionMenuController,
-  DefaultReactGridSuggestionItem,
-  GridSuggestionMenuProps,
+  EmojiPickerController,
   getDefaultReactSlashMenuItems,
 } from "@blocknote/react";
 import { BlockNoteView } from '@blocknote/mantine';
@@ -32,43 +30,6 @@ import { filterSnippets, stripBlockIds, type EditorSnippet, type EditorSnippetsC
 
 // Debug flag
 const DEBUG = false;
-
-// Custom emoji grid that silently hides when no items match, instead of
-// showing "No items found" (prevents flash after emoticon conversion).
-function EmojiGrid(props: GridSuggestionMenuProps<DefaultReactGridSuggestionItem>) {
-  const { t } = useTranslation('common');
-  const { items, selectedIndex, onItemClick, columns, loadingState } = props;
-
-  if (items.length === 0 && loadingState === 'loaded') {
-    return null;
-  }
-
-  if (loadingState === 'loading-initial' || loadingState === 'loading') {
-    return <div className="bn-grid-suggestion-menu-loader">{t('status.loading', 'Loading...')}</div>;
-  }
-
-  return (
-    <div
-      id="bn-grid-suggestion-menu"
-      className="bn-grid-suggestion-menu"
-      role="grid"
-      style={{ gridTemplateColumns: `repeat(${columns}, 1fr)` }}
-    >
-      {items.map((item, i) => (
-        <div
-          key={item.id}
-          role="option"
-          aria-selected={i === selectedIndex}
-          className={`bn-grid-suggestion-menu-item${i === selectedIndex ? ' bn-grid-suggestion-menu-item-selected' : ''}`}
-          style={{ cursor: 'pointer' }}
-          onClick={() => onItemClick?.(item)}
-        >
-          {item.icon}
-        </div>
-      ))}
-    </div>
-  );
-}
 
 export interface MentionUser {
   user_id: string;
@@ -714,12 +675,7 @@ export default function TextEditor({
             />
           )}
           {editable && (
-            <GridSuggestionMenuController
-              triggerCharacter=":"
-              columns={10}
-              minQueryLength={2}
-              gridSuggestionMenuComponent={EmojiGrid}
-            />
+            <EmojiPickerController triggerCharacter=":" minQueryLength={2} />
           )}
         </BlockNoteView>
       </div>

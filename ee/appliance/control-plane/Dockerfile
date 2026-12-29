@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-FROM node:22-alpine AS ui-build
+FROM node:24-alpine AS ui-build
 WORKDIR /workspace/ee/appliance/status-ui
 COPY ee/appliance/status-ui/package.json ee/appliance/status-ui/package-lock.json ./
 RUN npm ci
@@ -8,7 +8,7 @@ COPY ee/appliance/status-ui/app ./app
 COPY ee/appliance/status-ui/next.config.mjs ee/appliance/status-ui/tsconfig.json ./
 RUN npm run build
 
-FROM node:22-alpine AS runtime
+FROM node:24-alpine AS runtime
 WORKDIR /opt/alga-appliance
 RUN apk add --no-cache bash curl kubectl util-linux tini \
   && curl -s https://fluxcd.io/install.sh | bash

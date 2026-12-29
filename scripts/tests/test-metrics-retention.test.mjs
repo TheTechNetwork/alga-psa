@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 import { DETAIL_HEADER, HEADER as METRICS_HEADER, recordsCoverageDetail } from '../record-test-metrics.mjs';
 import { BROWSER_WEEKLY_HEADER } from '../lib/browser-metrics-retention.mjs';
 import { DETAIL_RETENTION_DAYS, RUN_RETENTION_DAYS, SUMMARY_RETENTION_DAYS, WORKBOOK_CELL_LIMIT,

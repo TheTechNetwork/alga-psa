@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { generateKeyPairSync } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 import { collectBrowserMetricExecutions } from '../lib/collect-browser-metric-executions.mjs';
 import { runBrowserMetricCollection } from '../collect-browser-metric-executions.mjs';
 import { reconcileBrowserMetricExecutions } from '../lib/reconcile-browser-metric-executions.mjs';

@@ -20,7 +20,7 @@ type Function = (err: Error | null, connection: Knex.Client) => void;
 if (typeof process !== 'undefined' && process.env?.NODE_ENV === 'test') {
   try {
     // Preserve explicit process settings, including isolated test databases.
-    dotenv.config({ path: '.env.localtest' });
+    dotenv.config({ path: '.env.localtest', quiet: true });
   } catch {}
 }
 

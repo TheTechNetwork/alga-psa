@@ -15,6 +15,7 @@ export default defineConfig({
     'src/hooks/index.ts',
     'src/lib/fanout/index.ts',
     'src/lib/jobDescriptors.ts',
+    'src/lib/pgBossQueues.ts',
     'src/lib/handlers/*.ts',
     'src/lib/handler-utils/*.ts',
     'src/lib/migrations/**/*.ts',

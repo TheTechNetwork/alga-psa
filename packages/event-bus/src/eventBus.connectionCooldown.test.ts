@@ -36,10 +36,15 @@ function fakeClient() {
     xReadGroup: vi.fn<(...args: any[]) => Promise<any>>(() => new Promise(() => {})),
     xAck: vi.fn(async () => 1),
     xPending: vi.fn(async () => ({ pending: 0 })),
-    sIsMember: vi.fn(async () => false),
+    sIsMember: vi.fn(async () => 0),
     sAdd: vi.fn(async () => 1),
     expire: vi.fn(async () => 1),
-    executeIsolated: async (callback: (reader: any) => Promise<any>) => callback(client),
+    duplicate: () => Object.assign(new EventEmitter(), {
+      isOpen: true,
+      connect: vi.fn(async () => undefined),
+      destroy: vi.fn(),
+      xReadGroup: (...args: any[]) => client.xReadGroup(...args),
+    }),
   });
   return client;
 }

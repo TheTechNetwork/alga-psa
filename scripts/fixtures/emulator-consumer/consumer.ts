@@ -41,7 +41,7 @@ async function savedMethodAndRefund(stripe: Stripe, control: string, deliveries:
   const customer = await stripe.customers.create({ metadata: { consumer: 'yes' } }, onAccount);
   assert.equal(customer.email, null);
   const intent = await stripe.setupIntents.create(
-    { customer: customer.id, confirm: true, payment_method_types: ['card'], payment_method: 'pm_card_visa' },
+    { customer: customer.id, confirm: true, payment_method_types: ['card'], payment_method: 'pm_card_visa' } as Stripe.SetupIntentCreateParams,
     onAccount,
   );
   assert.equal(intent.status, 'succeeded');

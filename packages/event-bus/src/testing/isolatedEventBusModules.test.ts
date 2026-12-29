@@ -16,7 +16,12 @@ function mockRedisFor(owner: string, createdBy: string[]) {
       createdBy.push(owner);
       const client = new EventEmitter() as EventEmitter & Record<string, any>;
       client.isOpen = true;
-      client.executeIsolated = async (callback: any) => callback(client);
+      client.duplicate = () => Object.assign(new EventEmitter(), {
+        isOpen: true,
+        connect: vi.fn(async () => undefined),
+        destroy: vi.fn(),
+        xReadGroup: (...args: any[]) => client.xReadGroup(...args),
+      }) as any;
       client.connect = vi.fn(async () => {
         client.emit('connect');
         client.emit('ready');

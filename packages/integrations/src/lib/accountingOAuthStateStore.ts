@@ -132,7 +132,7 @@ export async function consumeAccountingOAuthNonce(
   try {
     const client = await getRedisClient();
     if (client) {
-      const value = await client.getDel(key);
+      const value = (await client.getDel(key)) as string | null;
       const record = parseRecord(value);
       if (record) {
         await client.sRem(buildTenantIndexKey(provider, record.tenantId), nonce);

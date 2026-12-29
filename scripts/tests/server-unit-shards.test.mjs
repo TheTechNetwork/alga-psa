@@ -27,6 +27,7 @@ test('server unit shards partition, reunite and verify for full and selected run
     'scripts/lib/candidate-execution-artifacts.mjs', 'scripts/lib/candidate-execution-gate.mjs',
     'scripts/lib/node-test-execution.mjs', 'scripts/lib/playwright-execution-evidence.mjs',
     'scripts/lib/jsdom-test-globs.mjs', 'scripts/lib/vitest-coverage-provider.mjs',
+    'scripts/lib/vitest-coverage-merge-provider.mjs',
     'scripts/lib/impact-inputs.mjs', 'scripts/lib/impact-child.mjs', 'scripts/lib/server-unit-durations.mjs',
     'server/vitest.server-unit-shard.config.ts',
   ]) cpSync(path.join(repository, file), path.join(root, file));
@@ -228,7 +229,7 @@ test('server unit shards partition, reunite and verify for full and selected run
 
   const vitest = path.join(root, 'node_modules/vitest/vitest.mjs');
   const mergeReports = environment => spawnSync(process.execPath, [vitest, 'run', '--merge-reports', '../test-results/server-unit-blobs',
-    '--coverage.enabled=true', ...coverageProviderArgs(root),
+    '--coverage.enabled=true', ...coverageProviderArgs(root, 'vitest-coverage-merge-provider.mjs'),
     '--coverage.reporter=json-summary', '--reporter=json', '--outputFile.json=./test-results.json'],
   { cwd: path.join(root, 'server'), encoding: 'utf8', timeout: 60000, env: environment });
   const replay = mergeReports(env);

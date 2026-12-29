@@ -121,7 +121,7 @@ describe('PublicQuoteReview decision panel', () => {
     fill();
     fireEvent.click(document.getElementById('quote-link-accept')!);
     await waitFor(() => expect(document.getElementById('quote-link-decided')).toBeTruthy());
-    expect(headerText()).toContain('rejected');
+    await waitFor(() => expect(headerText()).toContain('rejected'));
     expect(headerText()).not.toContain('sent');
   });
 
@@ -131,7 +131,7 @@ describe('PublicQuoteReview decision panel', () => {
     fill();
     fireEvent.click(document.getElementById('quote-link-accept')!);
     await waitFor(() => expect(document.getElementById('quote-link-decided')).toBeTruthy());
-    expect(headerText()).toContain('accepted');
+    await waitFor(() => expect(headerText()).toContain('accepted'));
 
     cleanup();
     fetchMock.mockResolvedValue({ json: async () => ({ status: 'changed' }) });
@@ -186,7 +186,7 @@ describe('PublicQuoteReview decision panel', () => {
         status: 'decided', decision: 'accepted', decidedAt: 'x',
         committed: { subtotal: 2000, discount_total: 0, tax: 250, total_amount: 2250, selectedOptionalQuoteItemRefs: ['item-1'] },
       }, 'quote-link-decided');
-      expect(headerTotal()).toContain('€22.50');
+      await waitFor(() => expect(headerTotal()).toContain('€22.50'));
       expect(totalsText()).not.toContain('€22.00');
     });
 
@@ -204,7 +204,7 @@ describe('PublicQuoteReview decision panel', () => {
       ['invalid_link', { status: 'invalid_link' }, 'quote-link-invalid'],
     ])('%s restores the original selection and totals', async (_n, resp, id) => {
       await settle(resp, id);
-      expect(headerTotal()).toContain('€11.00');
+      await waitFor(() => expect(headerTotal()).toContain('€11.00'));
       expect(headerTotal()).not.toContain('€22.00');
       expect(totalsText()).not.toContain('€22.00');
     });

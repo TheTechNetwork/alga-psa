@@ -14,12 +14,12 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
       - run: npm install -g npm@11
       - name: Install dependencies
@@ -29,7 +29,7 @@ jobs:
       - run: npm run test:mutation:impact
       - name: Retain reference outcomes and predictions
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mutation-impact-${{ github.sha }}-${{ github.run_attempt }}
           path: reports/mutation/impact/
@@ -58,12 +58,12 @@ jobs:
         ports:
           - 6379:6379
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
       - run: npm install -g npm@11
       - name: Install locked dependencies
@@ -92,7 +92,7 @@ jobs:
           node tools/mutation/run-regression.mjs
       - name: Retain predictions and paired reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: regression-mutations-${{ github.sha }}-${{ github.run_attempt }}
           path: |

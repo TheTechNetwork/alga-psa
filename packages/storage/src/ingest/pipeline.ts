@@ -247,7 +247,7 @@ export type IngestStage = Transform | Writable;
 
 /** Runs `source` through `stages` (the last one terminal) with error and backpressure propagation. */
 export function runPipeline(source: Readable, ...stages: [IngestStage, ...IngestStage[]]): Promise<void> {
-  return pipeline(source, ...(stages as [IngestStage, ...IngestStage[]])) as Promise<void>;
+  return pipeline([source, ...stages] as unknown as [Readable, ...Transform[], Writable]);
 }
 
 export interface IngestResult {

@@ -642,7 +642,7 @@ export async function reclaimExpiredUnifiedInboundEmailQueueJobs(
 
   let reclaimed = 0;
   for (const jobId of reclaimedJobIds) {
-    const claimRecordRaw = await client.hGet(queueConfig.inflightHashKey, jobId);
+    const claimRecordRaw = await client.hGet(queueConfig.inflightHashKey, jobId) as string | null;
     if (!claimRecordRaw) {
       await client.zRem(queueConfig.inflightLeaseKey, jobId);
       continue;

@@ -165,7 +165,7 @@ describe('operator route inventory', () => {
     ['tenantManagementRoutes.spoofedHeaders.test.ts', tenantManagementRows],
     ['platformOperatorRoutes.spoofedHeaders.test.ts', platformOperatorRows],
     ['applianceAndProvisioningRoutes.spoofedHeaders.test.ts', applianceAndProvisioningRows],
-  ] as const)('%s mocks every tripwired module its routes (and the trigger helper) import', (specFile, rows) => {
+  ] as const)('%s mocks every tripwired module its routes (and the trigger helper) import', (specFile, rows: ReadonlyArray<{ file: string }>) => {
     const specText = fs.readFileSync(path.join(__dirname, specFile), 'utf8');
     const mocked = new Set([...specText.matchAll(/vi\.mock\('([^']+)'/g)].map((m) => m[1]));
     const triggerSource = fs.readFileSync(path.resolve(__dirname, '../../../lib/applianceConsole/triggerRoute.ts'), 'utf8');

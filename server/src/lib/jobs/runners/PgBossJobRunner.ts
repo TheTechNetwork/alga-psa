@@ -1,4 +1,4 @@
-import PgBoss, { Job } from 'pg-boss';
+import { PgBoss, type Job } from 'pg-boss';
 import logger from '@alga-psa/core/logger';
 import { getPostgresConnection } from '@alga-psa/db';
 import { runWithWriteOrigin } from '@alga-psa/db/writeOrigin';
@@ -16,6 +16,7 @@ import {
   PgBossConfig,
 } from '../interfaces';
 import { createTenantKnex, runWithTenant } from '../../db';
+import { PGBOSS_QUEUE_DEFAULTS, fromPgBossQueueName, toPgBossQueueName } from '@alga-psa/jobs/lib/pgBossQueues';
 
 /**
  * PG Boss implementation of the IJobRunner interface
@@ -39,6 +40,8 @@ function expiryFor(handler: JobHandlerConfig<any> | undefined): { expireInSecond
   return declared > PGBOSS_DEFAULT_EXPIRY_MS ? { expireInSeconds: Math.ceil(declared / 1000) } : {};
 }
 
+type QueueDefaults = { retryLimit: number; retryDelay: number; retryBackoff: boolean };
+
 export class PgBossJobRunner implements IJobRunner {
   private static instance: PgBossJobRunner | null = null;
   private boss: PgBoss;
@@ -51,7 +54,8 @@ export class PgBossJobRunner implements IJobRunner {
   private constructor(
     boss: PgBoss,
     jobService: JobService,
-    storageService: StorageService
+    storageService: StorageService,
+    private readonly queueDefaults: QueueDefaults = PGBOSS_QUEUE_DEFAULTS
   ) {
     this.boss = boss;
     this.jobService = jobService;
@@ -89,8 +93,6 @@ export class PgBossJobRunner implements IJobRunner {
 
       const boss = new PgBoss({
         connectionString,
-        retryLimit: config?.retryLimit ?? 3,
-        retryBackoff: config?.retryBackoff ?? true,
       });
 
       boss.on('error', (error) => {
@@ -105,7 +107,12 @@ export class PgBossJobRunner implements IJobRunner {
       PgBossJobRunner.instance = new PgBossJobRunner(
         boss,
         jobService,
-        storageService
+        storageService,
+        {
+          ...PGBOSS_QUEUE_DEFAULTS,
+          ...(config?.retryLimit !== undefined ? { retryLimit: config.retryLimit } : {}),
+          ...(config?.retryBackoff !== undefined ? { retryBackoff: config.retryBackoff } : {}),
+        }
       );
 
       logger.info('PgBossJobRunner initialized successfully');
@@ -161,11 +168,21 @@ export class PgBossJobRunner implements IJobRunner {
     logger.info(`Registered job handler: ${config.name}`);
   }
 
+  /** Create the queue if needed. An existing queue keeps its settings. */
+  private async ensureQueue(name: string, policy?: 'standard' | 'stately'): Promise<void> {
+    await this.boss.createQueue(toPgBossQueueName(name), {
+      ...this.queueDefaults,
+      ...(policy ? { policy } : {}),
+    });
+  }
+
   private async registerWorker<T extends BaseJobData>(config: JobHandlerConfig<T>): Promise<void> {
-    // Register with PG Boss
+    // Register with PG Boss. The queue has to exist first: a worker on a missing
+    // queue reports an error on every poll.
     // Note: expireInSeconds is set per job when sending, not in work options
+    await this.ensureQueue(config.name);
     await this.boss.work<T>(
-      config.name,
+      toPgBossQueueName(config.name),
       {},
       async (jobs: Job<T>[]) => {
       for (const job of jobs) {
@@ -278,8 +295,8 @@ export class PgBossJobRunner implements IJobRunner {
     const jobRecord = await this.createJobRecord(jobName, data, options);
 
     // Schedule with PG Boss
-    await this.boss.createQueue(jobName);
-    const externalId = await this.boss.send(jobName, {
+    await this.ensureQueue(jobName);
+    const externalId = await this.boss.send(toPgBossQueueName(jobName), {
       ...data,
       jobServiceId: jobRecord.jobId,
     }, expiryFor(this.handlers.get(jobName)));
@@ -316,9 +333,9 @@ export class PgBossJobRunner implements IJobRunner {
     const jobRecord = await this.createJobRecord(jobName, data, options);
 
     // Schedule with PG Boss
-    await this.boss.createQueue(jobName);
+    await this.ensureQueue(jobName);
     const externalId = await this.boss.send(
-      jobName,
+      toPgBossQueueName(jobName),
       { ...data, jobServiceId: jobRecord.jobId },
       { startAfter: runAt }
     );
@@ -375,7 +392,7 @@ export class PgBossJobRunner implements IJobRunner {
     });
 
     // Ensure queue exists
-    await this.boss.createQueue(queueName);
+    await this.ensureQueue(queueName);
 
     let externalId: string | null = null;
 
@@ -396,7 +413,7 @@ export class PgBossJobRunner implements IJobRunner {
           : 'UTC';
       try {
         await this.boss.schedule(
-          queueName,
+          toPgBossQueueName(queueName),
           interval,
           // jobRecurring tells the worker wrapper the record is a schedule
           // marker: run completions return it to queued instead of completed.
@@ -432,7 +449,7 @@ export class PgBossJobRunner implements IJobRunner {
       // For interval strings like "24 hours", use send() with startAfter
       // This creates a one-time delayed job (handler should reschedule if needed)
       externalId = await this.boss.send(
-        queueName,
+        toPgBossQueueName(queueName),
         { ...data, jobServiceId: jobRecord.jobId },
         {
           startAfter: interval,
@@ -489,14 +506,11 @@ export class PgBossJobRunner implements IJobRunner {
 
     const scheduleId = options.scheduleId ?? `global-${jobName}`;
     // createQueue never changes the policy of an existing queue.
-    await this.boss.createQueue(
-      scheduleId,
-      options.queuePolicy ? { name: scheduleId, policy: options.queuePolicy } : undefined,
-    );
+    await this.ensureQueue(scheduleId, options.queuePolicy);
     await this.registerHandler({ ...base, name: scheduleId });
 
     const timezone = options.timezone?.trim() || 'UTC';
-    await this.boss.schedule(scheduleId, interval, options.data ?? {}, {
+    await this.boss.schedule(toPgBossQueueName(scheduleId), interval, options.data ?? {}, {
       retryLimit: 3,
       retryBackoff: true,
       tz: timezone,
@@ -515,20 +529,19 @@ export class PgBossJobRunner implements IJobRunner {
 
   /** List the durable pg-boss schedules whose name starts with `prefix`. */
   async listGlobalRecurringJobs(prefix: string): Promise<Array<{ scheduleId: string; cron: string; timezone: string }>> {
-    // pg-boss returns the whole schedule row (including `timezone`), which its typings omit.
-    const schedules = (await this.boss.getSchedules()) as Array<{ name: string; cron: string; timezone?: string }>;
+    const schedules = await this.boss.getSchedules();
     return schedules
-      .filter((schedule) => schedule.name.startsWith(prefix))
-      .map((schedule) => ({ scheduleId: schedule.name, cron: schedule.cron, timezone: schedule.timezone ?? 'UTC' }));
+      .filter((schedule) => schedule.name.startsWith(toPgBossQueueName(prefix)))
+      .map((schedule) => ({ scheduleId: fromPgBossQueueName(schedule.name), cron: schedule.cron, timezone: schedule.timezone ?? 'UTC' }));
   }
 
   /** Remove a schedule created by scheduleGlobalRecurringJob, and best-effort its queue. */
   async unscheduleGlobalRecurringJob(scheduleId: string): Promise<void> {
-    await this.boss.unschedule(scheduleId);
+    await this.boss.unschedule(toPgBossQueueName(scheduleId));
     try {
       // Stop this process's worker first so it does not poll a deleted queue.
-      await this.boss.offWork(scheduleId);
-      await this.boss.deleteQueue(scheduleId);
+      await this.boss.offWork(toPgBossQueueName(scheduleId));
+      await this.boss.deleteQueue(toPgBossQueueName(scheduleId));
     } catch (error) {
       logger.warn('Failed to delete queue of unscheduled global recurring job', {
         scheduleId,
@@ -575,9 +588,9 @@ export class PgBossJobRunner implements IJobRunner {
       if (metadata?.recurring) {
         if (typeof job.external_id === 'string' && job.external_id) {
           try {
-            await this.boss.unschedule(job.external_id);
+            await this.boss.unschedule(toPgBossQueueName(job.external_id));
             try {
-              await this.boss.deleteQueue(job.external_id);
+              await this.boss.deleteQueue(toPgBossQueueName(job.external_id));
             } catch {
               // Best-effort queue cleanup; ignore failures.
             }
@@ -608,7 +621,7 @@ export class PgBossJobRunner implements IJobRunner {
         // Cancel in PG Boss if we have an external ID
         // pg-boss cancel() requires both queue name (type) and job ID (external_id)
         if (job.external_id && job.type) {
-          await this.boss.cancel(job.type, job.external_id);
+          await this.boss.cancel(toPgBossQueueName(job.type), job.external_id);
         }
       }
 
@@ -695,7 +708,7 @@ export class PgBossJobRunner implements IJobRunner {
   async isHealthy(): Promise<boolean> {
     try {
       // Simple health check - try to get queue info
-      await this.boss.getQueueSize('health-check');
+      await this.boss.getQueue('health-check');
       return true;
     } catch {
       return false;

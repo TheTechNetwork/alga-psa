@@ -15,7 +15,8 @@
       "@alga/extension-iframe-sdk": ["../../src"],
       "@alga-psa/ui-kit": ["../../../ui-kit/src"],
       "@alga-psa/ui-kit/*": ["../../../ui-kit/src/*"]
-    }
+    },
+    "types": ["*"]
   },
   "include": ["src", "vite-env.d.ts"]
 }

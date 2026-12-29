@@ -48,11 +48,11 @@ RUN npm config set legacy-peer-deps true
 WORKDIR /app/server
 RUN npm install --no-optional
 RUN npm install -g knex nodemon
-RUN npm install pg knex dotenv pg-boss
+RUN npm install pg knex dotenv pg-boss@12
 
 # Install pg-boss in setup directory
 WORKDIR /app/setup
-RUN npm init -y && npm install pg-boss nodemon
+RUN npm init -y && npm install pg-boss@12 nodemon
 
 # Add type:module to package.json for ES modules support
 RUN node -e "const pkg=require('./package.json'); pkg.type='module'; require('fs').writeFileSync('package.json', JSON.stringify(pkg, null, 2))"

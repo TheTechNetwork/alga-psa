@@ -25,10 +25,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
       - run: npm install -g npm@11
       - name: Install mutation dependencies with bounded download recovery
@@ -39,7 +39,7 @@ jobs:
         run: npm run test:mutation:pilot
       - name: Retain the full report and scoped evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mutation-pilot-${{ github.sha }}
           path: reports/mutation/

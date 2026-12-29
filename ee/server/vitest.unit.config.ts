@@ -6,7 +6,7 @@ import serverConfig from '../../server/vitest.config';
 // unit job independently runnable; other runtimes need their own execution lanes.
 export default defineConfig({
   ...eeConfig,
-  esbuild: { jsx: 'automatic' },
+  oxc: { jsx: { runtime: 'automatic' } },
   resolve: {
     ...eeConfig.resolve,
     alias: [

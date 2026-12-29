@@ -2,7 +2,7 @@
 import React from 'react';
 import { act, cleanup, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 
 const mocks = vi.hoisted(() => ({ config: vi.fn(), services: vi.fn(), error: vi.fn() }));
 vi.mock('@alga-psa/billing/actions/contractLinePresetActions', () => ({

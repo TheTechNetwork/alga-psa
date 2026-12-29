@@ -4,7 +4,7 @@
 import React from 'react';
 import { describe, expect, it } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 
 describe('EntraIntegrationPage dynamic import target', () => {
   it('loads and renders the enterprise Entra page shell component', async () => {

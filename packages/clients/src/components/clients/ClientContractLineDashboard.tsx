@@ -30,7 +30,8 @@ import type {
   RadialBarProps,
   ResponsiveContainerProps,
 } from 'recharts';
-import type { CategoricalChartProps } from 'recharts/types/chart/generateCategoricalChart';
+
+type RadialBarChartProps = React.ComponentProps<typeof import('recharts').RadialBarChart>;
 
 // next/dynamic expects ComponentType; Recharts exports forward-ref/class components.
 // Keep the cast bounded to each exported prop type instead of erasing props to any.
@@ -44,8 +45,8 @@ const ResponsiveContainer = dynamic<ResponsiveContainerProps>(
   () => import('recharts').then(mod => rechartsComponent<ResponsiveContainerProps>(mod.ResponsiveContainer)),
   { ssr: false }
 );
-const RadialBarChart = dynamic<CategoricalChartProps>(
-  () => import('recharts').then(mod => rechartsComponent<CategoricalChartProps>(mod.RadialBarChart)),
+const RadialBarChart = dynamic<RadialBarChartProps>(
+  () => import('recharts').then(mod => rechartsComponent<RadialBarChartProps>(mod.RadialBarChart)),
   { ssr: false }
 );
 const RadialBar = dynamic<RadialBarProps>(

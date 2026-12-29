@@ -56,12 +56,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: 'npm'
 
       - name: Upgrade npm to version 11
@@ -219,7 +219,7 @@ jobs:
 
       - name: Upload tenant product upgrade evidence
         if: always() && matrix.shard == 1
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: temporal-database-execution
           path: test-results/temporal-database/
@@ -228,7 +228,7 @@ jobs:
 
       - name: Upload Citus runtime results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: citus-runtime-shard-${{ matrix.shard }}
           overwrite: true
@@ -245,13 +245,13 @@ jobs:
     env:
       CITUS_JOB_RESULT: ${{ needs.citus-migrate.result }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
       - name: Download distributed runtime evidence
         if: always()
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: citus-runtime-shard-*
           path: test-results/citus-runtime-shards
@@ -262,7 +262,7 @@ jobs:
         run: node scripts/merge-database-shards.mjs citus-runtime test-results/citus-input/citus-runtime
       - name: Publish combined Citus evidence for repository inventory
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: citus-runtime
           path: test-results/citus-input/citus-runtime
@@ -271,7 +271,7 @@ jobs:
           if-no-files-found: error
       - name: Download tenant database evidence
         if: always()
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           name: temporal-database-execution
           path: test-results/citus-input/temporal-database
@@ -280,7 +280,7 @@ jobs:
         run: node scripts/verify-citus-execution.mjs
       - name: Upload Citus aggregate verdict
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: citus-aggregate
           path: test-results/citus-gate/

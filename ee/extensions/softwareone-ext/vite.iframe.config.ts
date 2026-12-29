@@ -3,7 +3,7 @@ import path from 'path';
 
 export default defineConfig({
   plugins: [],
-  esbuild: { jsx: 'transform' },
+  oxc: { jsx: { runtime: 'classic' } },
   define: {
     'process.env.NODE_ENV': '"production"',
     'process.env': '{}'

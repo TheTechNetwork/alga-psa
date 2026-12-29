@@ -6,10 +6,10 @@
     "esModuleInterop": true,
     "strict": false,
     "skipLibCheck": true,
+    "rootDir": "..",
     "outDir": "./dist",
     "declaration": true,
     "noEmit": false,
-    "baseUrl": ".",
     "isolatedModules": true,
     "jsx": "react-jsx",
     "paths": {
@@ -41,7 +41,8 @@
       "@alga-psa/licensing/lifecycle-error": ["../packages/licensing/src/lifecycle-error.ts"],
       "next-auth": ["../node_modules/next-auth"],
       "next-auth/*": ["../node_modules/next-auth/*"]
-    }
+    },
+    "types": ["*"]
   },
   "include": ["**/*.ts", "**/*.tsx", "**/*.js", "**/*.jsx", "**/*.d.ts", "lib/**/*.ts"],
   "exclude": ["node_modules", "dist"]

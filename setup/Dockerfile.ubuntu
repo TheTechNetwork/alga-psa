@@ -1,7 +1,7 @@
 FROM ubuntu:24.04
 
 ENV DEBIAN_FRONTEND=noninteractive \
-    NODE_VERSION=22.23.1 \
+    NODE_VERSION=24.24.0 \
     PATH=/usr/local/bin:/usr/bin:/bin
 
 WORKDIR /app
@@ -76,7 +76,7 @@ COPY setup/entrypoint.sh ./
 COPY setup/config.ini ./config.ini
 RUN chmod +x ./entrypoint.sh \
     && npm init -y \
-    && npm install pg-boss \
+    && npm install pg-boss@12 \
     && node -e "const fs=require('fs');const pkg=require('./package.json');pkg.type='module';fs.writeFileSync('package.json',JSON.stringify(pkg,null,2))"
 
 # 9) Environment defaults expected by scripts (can be overridden)

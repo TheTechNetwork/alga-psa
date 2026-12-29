@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { Modal, Pressable, ScrollView, Switch, Text, View } from "react-native";
 import * as ImagePicker from "expo-image-picker";
 import { Feather } from "@expo/vector-icons";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "../../../i18n/useTranslation";
 import type { ApiClient } from "../../../api/client";
 import type { ApiError } from "../../../api/types";
 import { getClientLocations, listClients, type ClientListItem, type ClientLocation } from "../../../api/clients";

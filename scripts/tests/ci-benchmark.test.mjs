@@ -20,7 +20,7 @@ function timeline() {
     job('Repository test inventory', 1900, 1950),
     job('integration / Integration shard 1', 10, 1500, [job('Run Tier-1 integration subset', 200, 1490)]),
     job('integration / Integration execution complete', 1500, 1900, [
-      job('Run actions/checkout@v4', 1500, 1560),
+      job('Run actions/checkout@v7', 1500, 1560),
       job('Install tooling for independent affected collection', 1570, 1750),
     ]),
     job('unit / Server unit execution complete', 200, 1720),

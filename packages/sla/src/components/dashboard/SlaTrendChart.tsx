@@ -96,7 +96,7 @@ export const SlaTrendChart: React.FC<SlaTrendChartProps> = ({ data, loading }) =
                   borderRadius: '8px',
                   boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
                 }}
-                formatter={(value: number, name: string) => {
+                formatter={(value, name) => {
                   if (name === 'compliance') return [`${value}%`, t('sla.dashboard.trendChart.compliance', { defaultValue: 'Compliance' })];
                   if (name === 'tickets') return [value, t('sla.dashboard.trendChart.tickets', { defaultValue: 'Tickets' })];
                   if (name === 'breaches') return [value, t('sla.dashboard.trendChart.breaches', { defaultValue: 'Breaches' })];

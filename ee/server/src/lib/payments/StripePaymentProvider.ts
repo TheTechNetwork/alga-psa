@@ -213,10 +213,12 @@ export class StripePaymentProvider implements PaymentProvider {
   async createPaymentMethodSetupSession(request: CreatePaymentMethodSetupSessionRequest): Promise<{ externalSessionId: string; url: string }> {
     const stripe = await this.getStripe();
     const metadata = { tenant_id: this.tenantId, client_id: request.clientId, billing_profile_id: request.billingProfileId, purpose: 'autopay_setup' };
-    const session = await stripe.checkout.sessions.create({
+    // payment_method_types is valid in the API version pinned for this client; the SDK types describe a newer one.
+    const params: Stripe.Checkout.SessionCreateParams & { payment_method_types: string[] } = {
       mode: 'setup', customer: request.customerId, currency: request.currency.toLowerCase(), payment_method_types: ['card'],
       setup_intent_data: { metadata }, metadata, success_url: request.successUrl, cancel_url: request.cancelUrl,
-    });
+    };
+    const session = await stripe.checkout.sessions.create(params);
     if (!session.url) throw new Error('Stripe setup session did not return a URL');
     return { externalSessionId: session.id, url: session.url };
   }
@@ -814,10 +816,11 @@ export class StripePaymentProvider implements PaymentProvider {
         expand: ['payment_intent'],
       });
 
+      // Stripe types these as open-ended; the pinned API version only sends the known values.
       const checkout = {
         sessionId: session.id,
-        status: session.status,
-        paymentStatus: session.payment_status,
+        status: session.status as NonNullable<PaymentDetails['checkout']>['status'],
+        paymentStatus: session.payment_status as NonNullable<PaymentDetails['checkout']>['paymentStatus'],
         metadata: session.metadata ?? undefined,
       };
       if (typeof session.payment_intent === 'string') return null;

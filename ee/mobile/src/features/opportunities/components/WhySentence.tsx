@@ -1,6 +1,6 @@
 import React from "react";
 import { Text } from "react-native";
-import { useTranslation } from "react-i18next";
+import { useTranslation } from "../../../i18n/useTranslation";
 import type { TranslatableText, WorkQueueWhy } from "../../../api/opportunities";
 import { useTheme } from "../../../ui/ThemeContext";
 

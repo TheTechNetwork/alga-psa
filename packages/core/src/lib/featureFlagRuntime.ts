@@ -170,7 +170,8 @@ export class FeatureFlags {
       if (!client) return { status: 'unavailable', enabled: this.getDefaultValue(flagKey) };
       const distinctId = await this.getDistinctId(context);
       const properties = await this.buildProperties(context);
-      const personProperties = properties as Record<string, string>;
+      // PostHog 6 no longer sends distinct_id by itself; flags can target it.
+      const personProperties = { distinct_id: distinctId, ...properties } as Record<string, string>;
       const enabled = await client.isFeatureEnabled(flagKey, distinctId, {
         personProperties,
         groups: context.tenantId ? { tenant: context.tenantId } : undefined,
@@ -218,7 +219,7 @@ export class FeatureFlags {
     try {
       const distinctId = await this.getDistinctId(context);
       const properties = await this.buildProperties(context);
-      const personProperties = properties as Record<string, string>;
+      const personProperties = { distinct_id: distinctId, ...properties } as Record<string, string>;
       const variant = await client.getFeatureFlag(flagKey, distinctId, {
         personProperties,
         groups: context.tenantId ? { tenant: context.tenantId } : undefined,
@@ -254,7 +255,7 @@ export class FeatureFlags {
     try {
       const distinctId = await this.getDistinctId(context);
       const properties = await this.buildProperties(context);
-      const personProperties = properties as Record<string, string>;
+      const personProperties = { distinct_id: distinctId, ...properties } as Record<string, string>;
       const flags = await client.getAllFlags(distinctId, {
         personProperties,
         groups: context.tenantId ? { tenant: context.tenantId } : undefined,

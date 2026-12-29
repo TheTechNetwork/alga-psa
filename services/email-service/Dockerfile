@@ -1,4 +1,4 @@
-FROM node:20.19-alpine AS builder
+FROM node:24-alpine AS builder
 
 RUN apk add --no-cache \
     postgresql-client \
@@ -88,7 +88,7 @@ RUN rm -rf /app/server /app/node_modules/server \
 # Runtime stage: clean image with only the runtime tree (drops intermediate
 # build layers + server/ source).
 # ---------------------------------------------------------------------------
-FROM node:20.19-alpine AS runtime
+FROM node:24-alpine AS runtime
 
 RUN apk add --no-cache \
     postgresql-client \

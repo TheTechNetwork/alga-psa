@@ -1077,8 +1077,10 @@ export const useInvoiceDesignerStore = create<DesignerState>()(
   devtools((set, get) => {
     const initialNodes = createInitialNodes();
 
-    const setWithIndex: typeof set = (partial, replace, action) =>
-      set((state) => {
+    // zustand overloads `set` on `replace`; this wrapper forwards either form.
+    const forward = set as (partial: unknown, replace?: boolean, action?: Parameters<typeof set>[2]) => void;
+    const setWithIndex: typeof set = (partial: unknown, replace?: boolean, action?: Parameters<typeof set>[2]) =>
+      forward((state: DesignerState) => {
         const nextPartial = typeof partial === 'function' ? partial(state) : partial;
         if (!nextPartial) return state;
         if (nextPartial === state) return state;

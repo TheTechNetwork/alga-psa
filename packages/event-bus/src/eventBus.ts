@@ -1,4 +1,4 @@
-import { createClient } from 'redis';
+import { createClient, type RedisClientOptions } from 'redis';
 import { v4 as uuidv4 } from 'uuid';
 import { ZodError } from 'zod';
 import logger from '@alga-psa/core/logger';
@@ -34,8 +34,11 @@ const createRedisClient = async () => {
     logger.warn('[EventBus] No Redis password configured - this is not recommended for production');
   }
 
-  const clientOptions: Parameters<typeof createClient>[0] = {
+  const clientOptions: RedisClientOptions<{}, {}, {}, 3, {}> = {
     url: config.url,
+    // Commands issued during a reconnect wait for the connection instead of
+    // being rejected after node-redis's default of five seconds.
+    commandOptions: { timeout: undefined },
     socket: {
       reconnectStrategy: (retries) => {
         if (retries > config.eventBus.reconnectStrategy.retries) {
@@ -242,10 +245,34 @@ export class EventBus {
   private closed = false;
   private blockingReader: Awaited<ReturnType<typeof createRedisClient>> | null = null;
 
+  private blockingReaderOwner: Awaited<ReturnType<typeof createRedisClient>> | null = null;
+
   private async stopBlockingRead(): Promise<void> {
     const reader = this.blockingReader;
     this.blockingReader = null;
-    if (reader?.isOpen) await reader.disconnect();
+    this.blockingReaderOwner = null;
+    if (reader?.isOpen) reader.destroy();
+  }
+
+  /**
+   * The connection for blocking reads, separate from the publishing connection.
+   * It is kept between reads and replaced once it closed or its parent was reset.
+   */
+  private async getBlockingReader(
+    owner: Awaited<ReturnType<typeof createRedisClient>>
+  ): Promise<Awaited<ReturnType<typeof createRedisClient>>> {
+    if (this.blockingReader?.isOpen && this.blockingReaderOwner === owner) {
+      return this.blockingReader;
+    }
+    await this.stopBlockingRead();
+    const reader = owner.duplicate();
+    reader.on('error', (err) => {
+      logger.error('[EventBus] Redis blocking reader error:', err);
+    });
+    this.blockingReader = reader;
+    this.blockingReaderOwner = owner;
+    await reader.connect();
+    return reader;
   }
 
   private constructor() {
@@ -313,7 +340,7 @@ export class EventBus {
     const client = await getClient();
     try {
       while (Date.now() < deadline) {
-        const result = await client.get(key);
+        const result = await client.get(key) as string | null;
         if (result && result !== 'pending') {
           const completion = JSON.parse(result) as EventRequestResult;
           if (completion.success === true) return;
@@ -446,7 +473,7 @@ export class EventBus {
   private async isEventProcessed(event: Event, channel: string): Promise<boolean> {
     const client = await getClient();
     const setKey = this.getProcessedSetKey(this.getEventTenantId(event), channel);
-    return await client.sIsMember(setKey, event.id);
+    return (await client.sIsMember(setKey, event.id)) === 1;
   }
 
   private async markEventProcessed(event: Event, channel: string): Promise<void> {
@@ -469,7 +496,7 @@ export class EventBus {
   private async isHandlerProcessed(event: Event, handlerKey: string, channel: string): Promise<boolean> {
     const client = await getClient();
     const setKey = this.getProcessedHandlersSetKey(this.getEventTenantId(event), channel);
-    return await client.sIsMember(setKey, `${event.id}:${handlerKey}`);
+    return (await client.sIsMember(setKey, `${event.id}:${handlerKey}`)) === 1;
   }
 
   private async markHandlerProcessed(event: Event, handlerKey: string, channel: string): Promise<void> {
@@ -505,25 +532,24 @@ export class EventBus {
         // xReadGroup expects flat stream descriptors; reuse the subscriptions list we built above.
         const readStartedAt = Date.now();
         // A blocking command on the publishing socket queues every write behind
-        // the read timeout. Lease a separate connection and retain it so a stuck
-        // read can be interrupted before resetting or draining the parent pool.
-        const readPromise = client.executeIsolated(async (reader) => {
-          if (!this.processingEvents) return null;
-          this.blockingReader = reader;
-          try {
-            return await reader.xReadGroup(
-                config.eventBus.consumerGroup,
-                this.consumerName,
-                subscriptions.map(({ stream }) => ({ key: stream, id: '>' })),
-                {
-                  COUNT: config.eventBus.batchSize,
-                  BLOCK: config.eventBus.blockingTimeout
-                }
-            );
-          } finally {
-            if (this.blockingReader === reader) this.blockingReader = null;
+        // the read timeout. Read on a separate connection, retained so a stuck
+        // read can be interrupted before the publishing client is reset or drained.
+        const readPromise = (async () => {
+          const reader = await this.getBlockingReader(client);
+          if (!this.processingEvents) {
+            await this.stopBlockingRead();
+            return null;
           }
-        });
+          return reader.xReadGroup(
+            config.eventBus.consumerGroup,
+            this.consumerName,
+            subscriptions.map(({ stream }) => ({ key: stream, id: '>' })),
+            {
+              COUNT: config.eventBus.batchSize,
+              BLOCK: config.eventBus.blockingTimeout
+            }
+          );
+        })();
 
         // In practice, a Redis socket drop while a blocking XREADGROUP is in-flight can leave the
         // promise pending indefinitely even after the client reports "ready" again. That stalls
@@ -807,7 +833,9 @@ export class EventBus {
 
               const subscription = subscriptionLookup.get(stream);
               if (subscription && Array.isArray(claimed) && claimed.length > 0) {
-                for (const message of claimed as Array<{ id: string; message: Record<string, string> }>) {
+                for (const message of claimed as Array<{ id: string; message: Record<string, string> } | null>) {
+                  // Redis returns null for an entry that was deleted from the stream.
+                  if (!message) continue;
                   const deliveries = deliveriesById.get(message.id) ?? 0;
                   if (deliveries > config.eventBus.maxDeliveries) {
                     await this.deadLetterMessage(client, config, stream, message, deliveries);

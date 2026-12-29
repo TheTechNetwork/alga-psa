@@ -18,10 +18,9 @@ const mockProvider = {
   },
   on: mockOn,
   off: mockOff,
-  setConfiguration: vi.fn(),
+  configuration: { token: null as string | null, websocketProvider: { status: 'connected' } },
   connect: vi.fn(async () => undefined),
   destroy: mockDestroy,
-  status: 'connected',
   synced: true,
   hasUnsyncedChanges: false,
 };
@@ -90,8 +89,7 @@ describe('CollaborativeEditor room name', () => {
       />
     );
 
-    await waitFor(() => expect(mockProvider.setConfiguration).toHaveBeenCalled());
-    expect(mockProvider.setConfiguration).toHaveBeenCalledWith({ token: 'signed-token' });
+    await waitFor(() => expect(mockProvider.configuration.token).toBe('signed-token'));
     expect(getDocumentRoomToken).toHaveBeenCalledTimes(1);
     expect(mockProvider.connect).toHaveBeenCalledTimes(1);
   });

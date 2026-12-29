@@ -124,7 +124,7 @@ export const SlaBreachChart: React.FC<SlaBreachChartProps> = ({
                 }}
                 labelStyle={{ color: textColor }}
                 itemStyle={{ color: textColor }}
-                formatter={(value: number, name: string, props: { payload?: { breached: number; total: number } }) => {
+                formatter={(value, name, props) => {
                   if (name === 'breachRate' && props.payload) {
                     return [
                       `${value}% (${props.payload.breached}/${props.payload.total})`,

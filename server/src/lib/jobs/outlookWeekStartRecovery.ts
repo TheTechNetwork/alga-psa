@@ -56,7 +56,7 @@ export async function recoverNextBatch(): Promise<void> {
     const redis = await getRedisClient();
     try {
       const key = `${getRedisConfig().prefix}${JOB}:cursor`;
-      const saved = await redis.get(key);
+      const saved = (await redis.get(key)) as string | null;
       const next = await recoverOutlookWeekStartBatch(await getAdminConnection(), saved ? JSON.parse(saved) : undefined);
       // Advance even when a series fails. A depleted page wraps the sweep so
       // unavailable mappings are retried without starving later series.

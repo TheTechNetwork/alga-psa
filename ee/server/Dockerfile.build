@@ -1,7 +1,7 @@
 # Start with a base image and install system dependencies.
 # Keep the production-known-good Node version while using Debian/glibc in both
 # build and runtime stages. Node 26.2.0 broke bundled Vault provider initialization.
-FROM node:26.1.0-bookworm-slim AS base
+FROM node:26.15.1-bookworm-slim AS base
 RUN apt-get update && apt-get install -y --no-install-recommends \
     ca-certificates \
     bash \

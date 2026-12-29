@@ -32,7 +32,7 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -62,9 +62,9 @@ jobs:
           done
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
       - run: npm install -g npm@11
       - run: npm ci
 
@@ -78,7 +78,7 @@ jobs:
       - name: Run the consumer test and keep the tarballs
         run: node scripts/emulator-consumer-test.mjs --out "$RUNNER_TEMP/tarballs"
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: emulator-tarballs
           path: ${{ runner.temp }}/tarballs/*.tgz
@@ -98,15 +98,15 @@ jobs:
     permissions:
       id-token: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           name: emulator-tarballs
           path: ${{ runner.temp }}/tarballs
 
       # No registry-url and no NODE_AUTH_TOKEN: npm authenticates with OIDC.
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
       - run: npm install -g npm@^11.15.0
 
       # Host first, so the published Stripe package never points at a missing host.

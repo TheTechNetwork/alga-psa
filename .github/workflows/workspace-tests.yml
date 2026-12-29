@@ -56,16 +56,16 @@ jobs:
       REDIS_PORT: '6379'
       NODE_OPTIONS: '--max-old-space-size=8192'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
       - run: npm install -g npm@11
       - run: node scripts/install-api-test-dependencies.mjs
       - name: Collect and execute EE integration tests against combined migrations
         run: node scripts/run-additional-workspace-tests.mjs enterprise-integration
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: enterprise-integration-${{ github.sha }}
@@ -94,16 +94,16 @@ jobs:
     env:
       AI_GATEWAY_TEST_DATABASE_URL: postgresql://postgres:test_password@127.0.0.1:5432/alga_ai_gateway_test
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
       - run: npm install -g npm@11
       - run: node scripts/install-api-test-dependencies.mjs
       - name: Collect and execute service API, ledger and unit tests
         run: node scripts/run-additional-workspace-tests.mjs ai-gateway
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: ai-gateway-${{ github.sha }}
@@ -131,10 +131,10 @@ jobs:
       STORAGE_S3_SECRET_KEY: regression-test-password
       STORAGE_S3_FORCE_PATH_STYLE: 'true'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
       - run: npm install -g npm@11
       - run: node scripts/install-api-test-dependencies.mjs
@@ -158,7 +158,7 @@ jobs:
         run: node scripts/run-additional-workspace-tests.mjs ${{ matrix.suite }}
       - name: Retain execution evidence and first-failure progress
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.suite }}-${{ github.sha }}
           path: test-results/${{ matrix.suite }}/
@@ -181,10 +181,10 @@ jobs:
       WORKSPACE_SHARD_TOTAL: '3'
       NODE_OPTIONS: '--max-old-space-size=8192'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
       - run: npm install -g npm@11
       - run: node scripts/install-api-test-dependencies.mjs
@@ -192,7 +192,7 @@ jobs:
         run: node scripts/run-additional-workspace-tests.mjs enterprise-unit
       - name: Retain EE unit execution evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: enterprise-unit-shard-${{ matrix.shard }}
           path: test-results/enterprise-unit/shard-${{ matrix.shard }}/
@@ -209,18 +209,18 @@ jobs:
       WORKSPACE_SHARD_TOTAL: '3'
       WORKSPACE_JOB_RESULT: ${{ needs.enterprise-unit.result }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
-      - uses: actions/download-artifact@v4
+          node-version: '24'
+      - uses: actions/download-artifact@v8
         with:
           pattern: enterprise-unit-shard-*
           path: test-results/enterprise-unit-shards
       - name: Verify every EE unit partition and assertion
         if: always()
         run: node scripts/verify-enterprise-unit-shards.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: enterprise-unit-execution-evidence
@@ -237,13 +237,13 @@ jobs:
     env:
       WORKSPACE_GATE_JOB_RESULTS: ${{ toJSON(needs) }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
       - name: Verify gate rejects incomplete or stale evidence
         run: node --test scripts/tests/workspace-execution-gate.test.mjs
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         if: always()
         with:
           path: test-results/workspace-gate-input
@@ -253,7 +253,7 @@ jobs:
       - name: Reconcile all required workspace reports and source identities
         if: always()
         run: node scripts/verify-workspace-execution.mjs
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: workspace-execution-gate

@@ -3,7 +3,7 @@
 import React from 'react';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 
 // Mock i18n formatters (used by InvoiceSyncBadge via useFormatters)
 vi.mock('@alga-psa/ui/lib/i18n/client', () => ({

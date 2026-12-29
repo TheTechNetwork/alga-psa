@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Card } from '@alga-psa/ui/components/Card';
-import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
+import { Group, Panel, Separator, type PanelSize } from 'react-resizable-panels';
 import { Alert, AlertDescription, AlertTitle } from '@alga-psa/ui/components/Alert';
 import LoadingIndicator from '@alga-psa/ui/components/LoadingIndicator';
 import { CustomTabs } from '@alga-psa/ui/components/CustomTabs';
@@ -86,6 +86,10 @@ const QuoteSubTabContent: React.FC<QuoteSubTabContentProps> = ({
   const { formatCurrency, formatCalendarDate } = useFormatters();
   const [clientFilter, setClientFilter] = useState('all');
   const [tableKey, setTableKey] = useState(0);
+  const handleTablePanelResize = (size: PanelSize, _id: string | number | undefined, previous?: PanelSize) => {
+    // Panels also report window resizes; only a moved divider resets the table.
+    if (size.asPercentage !== previous?.asPercentage) setTableKey((prev) => prev + 1);
+  };
 
   const allowedStatuses = SUBTAB_STATUSES[subtab] ?? [];
   const filteredByStatus = useMemo(
@@ -245,8 +249,8 @@ const QuoteSubTabContent: React.FC<QuoteSubTabContentProps> = ({
   }
 
   return (
-    <PanelGroup direction="horizontal" className="min-h-[600px]">
-      <Panel defaultSize={60} minSize={30} onResize={() => setTableKey((prev) => prev + 1)}>
+    <Group orientation="horizontal" className="min-h-[600px]">
+      <Panel defaultSize="60%" minSize="30%" onResize={handleTablePanelResize}>
         <div className="space-y-3 pr-1">
           {clientOptions.length > 1 && (
             <div className="flex flex-col gap-1 text-sm font-medium text-foreground">
@@ -278,11 +282,11 @@ const QuoteSubTabContent: React.FC<QuoteSubTabContentProps> = ({
         </div>
       </Panel>
 
-      <PanelResizeHandle className="w-2 hover:bg-primary/10 transition-colors relative flex items-center justify-center group">
+      <Separator className="w-2 hover:bg-primary/10 transition-colors relative flex items-center justify-center group">
         <div className="h-8 w-1 rounded-full bg-border group-hover:bg-primary/40 transition-colors" />
-      </PanelResizeHandle>
+      </Separator>
 
-      <Panel defaultSize={40} minSize={25}>
+      <Panel defaultSize="40%" minSize="25%">
         <div className="pl-2">
           <QuotePreviewPanel
             key={`preview-${selectedQuoteId}`}
@@ -294,7 +298,7 @@ const QuoteSubTabContent: React.FC<QuoteSubTabContentProps> = ({
           />
         </div>
       </Panel>
-    </PanelGroup>
+    </Group>
   );
 };
 

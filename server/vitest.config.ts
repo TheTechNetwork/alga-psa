@@ -14,11 +14,12 @@ fs.mkdirSync(path.resolve(__dirname, './coverage/.tmp'), { recursive: true });
 // exercise another zone.
 process.env.TZ = process.env.TZ || 'UTC';
 
-// With `isolate: true` vitest 4 gives every file a fresh fork. Lanes that run
+// With `isolate: true` vitest gives every file a fresh fork. Lanes that run
 // without VITEST_RECYCLE_FORKS (the DB-backed integration lanes) are capped at
-// one worker in config, where a CLI --maxWorkers cannot lift it into the jsdom/
-// node projects; VITEST_RECYCLE_FORKS=1 lanes (unit shards, `npm test`) leave
-// the worker count to their CLI --maxWorkers/--fileParallelism.
+// one worker in config, which reaches the jsdom/node projects. A CLI --maxWorkers
+// wins over that since vitest 5, so those lanes must not pass one;
+// VITEST_RECYCLE_FORKS=1 lanes (unit shards, `npm test`) leave the worker count
+// to their CLI --maxWorkers/--fileParallelism.
 const recycleForks = process.env.VITEST_RECYCLE_FORKS === '1';
 
 const SERVER_UNIT_INCLUDE = [
@@ -64,14 +65,8 @@ export function makeEnvironmentProjects({ include, exclude }: { include: string[
 }
 
 export default defineConfig({
-  // The repo's tsconfig sets `jsx: "preserve"` (Next.js/SWC compiles JSX with
-  // the automatic runtime). esbuild does not understand "preserve" and falls
-  // back to the classic runtime, which requires `import React` in every .tsx
-  // file. Newer components rely on the automatic runtime and omit that import,
-  // so force esbuild to the automatic JSX runtime to match production compilation.
-  esbuild: {
-    jsx: 'automatic',
-  },
+  // Compile JSX like Next.js does, without needing `import React` in every file.
+  oxc: { jsx: { runtime: 'automatic' } },
   test: {
     globals: true,
     reporters: process.env.TEST_PROGRESS_PATH

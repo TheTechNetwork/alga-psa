@@ -1,4 +1,4 @@
-FROM node:22.5.1 AS builder
+FROM node:24.24.0 AS builder
 
 WORKDIR /app/hocuspocus
 
@@ -8,7 +8,7 @@ COPY hocuspocus/package.json ./package.json
 COPY hocuspocus/package-lock.json ./package-lock.json
 RUN npm ci --omit=dev
 
-FROM node:22.5.1-slim
+FROM node:24.24.0-slim
 
 # Install required system dependencies
 RUN apt-get update && apt-get install -y \

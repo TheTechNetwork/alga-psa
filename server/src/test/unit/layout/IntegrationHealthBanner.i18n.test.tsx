@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import React from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { IntegrationHealthBanner } from '@alga-psa/integrations/components/IntegrationHealthBanner';

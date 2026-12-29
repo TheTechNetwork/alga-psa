@@ -93,10 +93,10 @@ async function withTask(work: (f: any) => Promise<void>) {
   await work(f);
 }
 
-describe.sequential('L6a2 shared-work stopwatch', () => {
+describe('L6a2 shared-work stopwatch', () => {
   registerCoManagedSharedStopwatchTests(() => db, withTime);
 });
 
-describe.sequential('L6a2 shared-work time billing profile', () => {
+describe('L6a2 shared-work time billing profile', () => {
   registerCoManagedTimeBillingProfileTests(() => db, withTime, withTask);
 });

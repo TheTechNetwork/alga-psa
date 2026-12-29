@@ -144,7 +144,7 @@ describe('stripe offer catalog (postgres)', () => {
   it('T011: restricted price-read fixture validates ownership through the Stripe-Account request scope and audits the setting', async () => {
     const env = { MASTER_BILLING_TENANT_ID: MASTER };
     const accountRead = vi.fn().mockRejectedValue(new Error('account reads denied'));
-    const retrieve = vi.fn(async (id: string, options?: { stripeAccount?: string }) => {
+    const retrieve = vi.fn(async (id: string, _params?: unknown, options?: { stripeAccount?: string }) => {
       if (options?.stripeAccount !== 'acct_target' || !prices[id]) throw new Error('No such price in this account');
       return prices[id];
     });
@@ -178,7 +178,7 @@ describe('stripe offer catalog (postgres)', () => {
     const requests: unknown[] = [];
     const c = createOfferCatalog({ db: async () => db, livemode: () => false, scope: async () => { throw new Error('account read denied'); },
       env: { MASTER_BILLING_TENANT_ID: MASTER },
-      stripe: { prices: { retrieve: async (id: string, options: unknown) => { requests.push({ id, options }); return prices[id]; } } } as any,
+      stripe: { prices: { retrieve: async (id: string, _params: unknown, options: unknown) => { requests.push({ id, options }); return prices[id]; } } } as any,
       subscriptions: { list: async function* (_params: unknown, options: unknown) {
         requests.push(options);
         yield { id: 'sub_untagged', status: 'active', metadata: {}, items: { data: [{ price: { id: 'price_a' } }] } };
@@ -198,9 +198,9 @@ describe('stripe offer catalog (postgres)', () => {
       // The restricted fixture intentionally exposes Price reads only. It has no accounts API at all.
       scope: async () => { throw new Error('account reads are denied'); },
       env: { MASTER_BILLING_TENANT_ID: MASTER },
-      stripe: { prices: { retrieve: async (id: string, options: unknown) => { retrieved.push({ id, options }); return prices[id]; } } } as any });
-    const restrictedPriceRead = async (id: string, options: unknown) => { retrieved.push({ id, options }); return prices[id]; };
-    const context = { catalog: restricted, stripe: { prices: { retrieve: (id: string, options: unknown) => restrictedPriceRead(id, options) } } as any,
+      stripe: { prices: { retrieve: async (id: string, _params: unknown, options: unknown) => { retrieved.push({ id, options }); return prices[id]; } } } as any });
+    const restrictedPriceRead = async (id: string, _params: unknown, options: unknown) => { retrieved.push({ id, options }); return prices[id]; };
+    const context = { catalog: restricted, stripe: { prices: { retrieve: (id: string, params: unknown, options: unknown) => restrictedPriceRead(id, params, options) } } as any,
       db, actor: operator, locale: 'en', out: (line: string) => outputs.push(line), env: { MASTER_BILLING_TENANT_ID: MASTER } };
     expect(await runCatalogCommand('inspect-account', [], context)).toBe(0);
     expect(outputs.join('\n')).toContain('unconfigured');

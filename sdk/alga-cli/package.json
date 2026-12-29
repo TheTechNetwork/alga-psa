@@ -17,7 +17,7 @@
     "@alga-psa/client-sdk": "^0.2.0"
   },
   "devDependencies": {
-    "typescript": "^5.4.0"
+    "typescript": "^6.0.3"
   },
   "publishConfig": {
     "access": "public"

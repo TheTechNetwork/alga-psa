@@ -5,16 +5,19 @@ import { useRegisterUIComponent } from '../ui-reflection/useRegisterUIComponent'
 import { DataTableComponent, AutomationProps, TextComponent } from '../ui-reflection/types';
 import { useRegisterChild } from '../ui-reflection/useRegisterChild';
 import {
-  useReactTable,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getSortedRowModel,
-  getPaginationRowModel,
+  useTable,
+  tableFeatures,
+  columnResizingFeature,
+  columnSizingFeature,
+  rowPaginationFeature,
+  rowSortingFeature,
+  createPaginatedRowModel,
+  createSortedRowModel,
   flexRender,
   ColumnDef,
   ColumnSizingState,
   Row,
-  SortingFn,
+  SortFn,
   SortingState,
 } from '@tanstack/react-table';
 import { ColumnDefinition, DataTableProps } from '@alga-psa/types';
@@ -134,8 +137,18 @@ const DATE_LIKE_VALUE = new RegExp(
   'i',
 );
 
+const dataTableFeatures = tableFeatures({
+  columnSizingFeature,
+  columnResizingFeature,
+  rowSortingFeature,
+  rowPaginationFeature,
+  sortedRowModel: createSortedRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+});
+type DataTableFeatures = typeof dataTableFeatures;
+
 // Custom case-insensitive sorting function for all columns
-const caseInsensitiveSort: SortingFn<any> = (rowA, rowB, columnId) => {
+const caseInsensitiveSort: SortFn<any, any> = (rowA, rowB, columnId) => {
   const a = rowA.getValue(columnId);
   const b = rowB.getValue(columnId);
 
@@ -586,21 +599,21 @@ export const DataTable = <T extends object>(props: ExtendedDataTableProps<T>): R
   });
 
   // Create stable column definitions, filtering out columns that shouldn't be visible
-  const tableColumns = useMemo<ColumnDef<T>[]>(
+  const tableColumns = useMemo<ColumnDef<DataTableFeatures, T>[]>(
     () =>
       columns
         .filter(col => {
           const colId = getColumnId(col);
           return visibleColumnIds.includes(colId);
         })
-        .map((col): ColumnDef<T> => {
+        .map((col): ColumnDef<DataTableFeatures, T> => {
           const colId = getColumnId(col);
           const sizing = getColumnSizeConfig(col, columnLayout);
           return {
             id: colId,
             accessorFn: (row) => getNestedValue(row, col.dataIndex),
             header: () => col.title,
-            sortingFn: caseInsensitiveSort,
+            sortFn: caseInsensitiveSort,
             enableSorting: col.sortable !== false,
             enableResizing: true,
             size: fittedSizeOverrides[colId] ?? sizing.size,
@@ -700,13 +713,10 @@ export const DataTable = <T extends object>(props: ExtendedDataTableProps<T>): R
     [sorting, visibleColumnIds]
   );
 
-  const table = useReactTable({
+  const table = useTable({
+    features: dataTableFeatures,
     data: safeData,
     columns: tableColumns,
-    getCoreRowModel: getCoreRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getSortedRowModel: manualSorting ? undefined : getSortedRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
     pageCount: totalItemsExact ? totalPages : -1,
     enableSortingRemoval: false,
     manualSorting,
@@ -754,7 +764,7 @@ export const DataTable = <T extends object>(props: ExtendedDataTableProps<T>): R
     if (!onVisibleRowsChange) {
       return;
     }
-    const visibleRows = table.getPaginationRowModel().rows.map(row => row.original as T);
+    const visibleRows = table.getPaginatedRowModel().rows.map(row => row.original as T);
     onVisibleRowsChange(visibleRows);
   }, [
     onVisibleRowsChange,
@@ -766,7 +776,7 @@ export const DataTable = <T extends object>(props: ExtendedDataTableProps<T>): R
     visibleColumnIds,
   ]);
 
-  const handleRowClick = (e: React.MouseEvent, row: Row<T>) => {
+  const handleRowClick = (e: React.MouseEvent, row: Row<DataTableFeatures, T>) => {
     // Prevent row click when clicking on interactive elements like dropdowns, buttons, etc.
     const target = e.target as HTMLElement;
     if (
@@ -811,8 +821,8 @@ export const DataTable = <T extends object>(props: ExtendedDataTableProps<T>): R
     if (!updateMetadata) return;
 
     const timeoutId = setTimeout(() => {
-      const paginationRowModel = table.getPaginationRowModel();
-      const sortingState = table.getState().sorting;
+      const paginationRowModel = table.getPaginatedRowModel();
+      const sortingState = table.store.state.sorting;
       
       updateMetadata({
         pagination: {
@@ -997,7 +1007,7 @@ export const DataTable = <T extends object>(props: ExtendedDataTableProps<T>): R
               ))}
             </thead>
             <tbody className="divide-y divide-[rgb(var(--color-border-200)/0.7)] bg-[rgb(var(--color-card))]">
-              {table.getPaginationRowModel().rows.map((row, rowIndex): React.JSX.Element => {
+              {table.getPaginatedRowModel().rows.map((row, rowIndex): React.JSX.Element => {
                 // Use the id property if it exists in the data, otherwise use row.id
                 const rowId = ('id' in row.original) ? (row.original as { id: string }).id : row.id;
                 const extraRowClass = typeof rowClassName === 'function' ? rowClassName(row.original as any) : '';
@@ -1005,7 +1015,7 @@ export const DataTable = <T extends object>(props: ExtendedDataTableProps<T>): R
                 const expanded = expandedRowRender
                   ? expandedRowRender(row.original as T, rowIndex)
                   : null;
-                const visibleCellCount = row.getVisibleCells().length;
+                const visibleCellCount = row.getAllCells().length;
                 return (
                   <React.Fragment key={`row_group_${rowId}`}>
                   <tr
@@ -1018,7 +1028,7 @@ export const DataTable = <T extends object>(props: ExtendedDataTableProps<T>): R
                     ${extraRowClass}
                   `}
                   >
-                    {row.getVisibleCells().map((cell, cellIndex): React.JSX.Element => {
+                    {row.getAllCells().map((cell, cellIndex): React.JSX.Element => {
                       const columnId = cell.column.columnDef.id || cell.column.id;
                       const cellValue = cell.getValue();
                       

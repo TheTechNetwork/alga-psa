@@ -4,7 +4,7 @@
 import React from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, render, screen, waitFor } from '@testing-library/react';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 
 const flagState = vi.hoisted(() => ({ enabled: false }));
 const permissionCheckMock = vi.hoisted(() => vi.fn());

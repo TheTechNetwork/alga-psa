@@ -12,6 +12,7 @@
  * Platform-only: this module and its tables exist in EE; CE has no catalog (F015).
  */
 import type { Knex } from 'knex';
+import type Stripe from 'stripe';
 import logger from '@alga-psa/core/logger';
 import { forgetBillingCatalogRequest, memoiseInBillingCatalogRequest } from '@alga-psa/licensing/billing-catalog-scope';
 import {
@@ -131,7 +132,7 @@ export function createOfferCatalog(deps: CatalogDeps) {
     const version = await guarded(() => currentVersion(scope, offerKey, interval, db), undefined);
     if (!version) throw new OfferUnavailableError('no_current_version', 'New purchases of this offer are paused: no current price is published.');
     let price;
-    try { price = await deps.stripe.prices.retrieve(version.price_id, { stripeAccount: scope.stripeAccount }); } catch (error) {
+    try { price = await deps.stripe.prices.retrieve(version.price_id, {}, { stripeAccount: scope.stripeAccount }); } catch (error) {
       throw new OfferUnavailableError('stripe_unavailable', 'The current price could not be validated with Stripe.', error);
     }
     const problems = price.id === version.price_id ? priceProblems(price, { interval, livemode: scope.livemode, productId: version.product_id, requireActive: true }) : ['Stripe returned a different price'];
@@ -142,7 +143,7 @@ export function createOfferCatalog(deps: CatalogDeps) {
 
   async function legacyOffer(offerKey: string, interval: BillingInterval, priceId: string, scope: CatalogScope | null): Promise<ResolvedOffer> {
     let price;
-    try { price = await deps.stripe.prices.retrieve(priceId, scope ? { stripeAccount: scope.stripeAccount } : undefined); } catch (error) {
+    try { price = await deps.stripe.prices.retrieve(priceId, {}, scope ? { stripeAccount: scope.stripeAccount } : undefined); } catch (error) {
       throw new OfferUnavailableError('stripe_unavailable', 'The configured price could not be validated with Stripe.', error);
     }
     const problems = priceProblems(price, { interval, livemode: scope?.livemode ?? price.livemode, requireActive: true });
@@ -310,7 +311,7 @@ export function createOfferCatalog(deps: CatalogDeps) {
     const currentLivemode = await deploymentLivemode(db);
     if (currentLivemode !== input.livemode) throw new OfferPublishError('WRONG_MODE', 'Use a deployment whose restricted Stripe key matches the mode being configured.');
     let price;
-    try { price = await deps.stripe.prices.retrieve(input.priceId, { stripeAccount: input.stripeAccount }); }
+    try { price = await deps.stripe.prices.retrieve(input.priceId, {}, { stripeAccount: input.stripeAccount }); }
     catch (error) { throw new OfferPublishError('STRIPE_UNAVAILABLE', `Stripe could not retrieve the candidate Price in the requested account: ${error instanceof Error ? error.message : String(error)}`); }
     if (price.id !== input.priceId || price.livemode !== input.livemode) throw new OfferPublishError('WRONG_MODE', 'The scoped Stripe response did not match the requested Price and mode.');
     const responseAccount = (price as unknown as { account?: string | { id?: string } }).account;
@@ -407,8 +408,8 @@ export function createOfferCatalog(deps: CatalogDeps) {
 
   /** Validate a candidate against Stripe in this scope; returns what the operator reviews. */
   async function reviewCandidate(db: Knex, scope: CatalogScope, offerKey: string, interval: BillingInterval, priceId: string, opts: { productId?: string; requireActive: boolean }) {
-    let price;
-    try { price = await deps.stripe.prices.retrieve(priceId, { stripeAccount: scope.stripeAccount }); } catch (error) {
+    let price: Stripe.Price;
+    try { price = await deps.stripe.prices.retrieve(priceId, {}, { stripeAccount: scope.stripeAccount }); } catch (error) {
       throw new OfferPublishError('STRIPE_UNAVAILABLE', `Stripe could not retrieve ${priceId} in this account and mode: ${error instanceof Error ? error.message : String(error)}`);
     }
     if (price.livemode !== scope.livemode) throw new OfferPublishError('WRONG_MODE', `Price ${priceId} is ${price.livemode ? 'live' : 'test'} mode; this catalog scope is ${scope.livemode ? 'live' : 'test'} mode.`);

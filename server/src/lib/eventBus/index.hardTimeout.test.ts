@@ -6,7 +6,7 @@ import { EventEmitter } from 'node:events';
 vi.mock('@alga-psa/core/secrets', () => ({ getSecret: vi.fn(async () => undefined) }));
 
 type FakeRedisClient = EventEmitter & {
-  executeIsolated: <T>(callback: (reader: FakeRedisClient) => Promise<T>) => Promise<T>;
+  duplicate: () => FakeRedisClient;
   connect: () => Promise<void>;
   disconnect: () => void;
   quit: () => Promise<void>;
@@ -16,7 +16,7 @@ type FakeRedisClient = EventEmitter & {
   xPending: () => Promise<{ pending: number }>;
   xPendingRange: () => Promise<any[]>;
   xClaim: () => Promise<any>;
-  sIsMember: () => Promise<boolean>;
+  sIsMember: () => Promise<number>;
   sAdd: () => Promise<number>;
   expire: () => Promise<number>;
 };
@@ -39,7 +39,12 @@ describe('EventBus Redis consumer hard-timeout', () => {
       return {
         createClient: () => {
           const client = new EventEmitter() as FakeRedisClient;
-          client.executeIsolated = async callback => callback(client);
+          client.duplicate = () => Object.assign(new EventEmitter(), {
+        isOpen: true,
+        connect: vi.fn(async () => undefined),
+        destroy: vi.fn(),
+        xReadGroup: (...args: any[]) => client.xReadGroup(...args),
+      }) as any;
 
           client.connect = vi.fn(async () => {
             client.emit('connect');
@@ -59,7 +64,7 @@ describe('EventBus Redis consumer hard-timeout', () => {
           client.xPending = vi.fn(async () => ({ pending: 0 }));
           client.xPendingRange = vi.fn(async () => []);
           client.xClaim = vi.fn(async () => undefined);
-          client.sIsMember = vi.fn(async () => false);
+          client.sIsMember = vi.fn(async () => 0);
           client.sAdd = vi.fn(async () => 1);
           client.expire = vi.fn(async () => 1);
 

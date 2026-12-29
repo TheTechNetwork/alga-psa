@@ -72,7 +72,7 @@ spec:
       automountServiceAccountToken: true
       containers:
         - name: status
-          image: node:20-alpine
+          image: node:24-alpine
           imagePullPolicy: IfNotPresent
           command:
             - sh
@@ -401,7 +401,7 @@ spec:
                 if (/ghcr\.io\/nine-minds\/alga-psa-ee:/i.test(value)) {
                   return { estimatedCompressedBytes: 1865000000, estimatedSizeHuman: '~1.8 GB' };
                 }
-                if (/node:20-alpine/i.test(value)) {
+                if (/node:(20|24)-alpine/i.test(value)) {
                   return { estimatedCompressedBytes: 59000000, estimatedSizeHuman: '~60 MB' };
                 }
                 return { estimatedCompressedBytes: null, estimatedSizeHuman: null };
@@ -1319,7 +1319,7 @@ spec:
                         automountServiceAccountToken: true,
                         containers: [{
                           name: 'updater',
-                          image: 'node:20-alpine',
+                          image: 'node:24-alpine',
                           imagePullPolicy: 'IfNotPresent',
                           command: ['sh', '-c', command],
                           env: [

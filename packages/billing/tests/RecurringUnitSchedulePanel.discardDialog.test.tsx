@@ -96,7 +96,7 @@ async function mount() {
     </DateFormatProvider>,
   );
   await waitFor(() => expect(quantityField()?.value).toBe('20'));
-  expect(dateField().value).toBe(ORIGINAL_DATE_TEXT);
+  await waitFor(() => expect(dateField().value).toBe(ORIGINAL_DATE_TEXT));
   expect(actions.read).toHaveBeenCalledTimes(1);
 }
 
@@ -124,7 +124,7 @@ describe('Recurring unit schedule panel: discard prompt on effective-date change
     expect(actions.read).toHaveBeenCalledTimes(1);
     expect(quantityField().value).toBe('25');
     // The picker kept the rejected text until the reset key remounted it.
-    expect(dateField().value).toBe(ORIGINAL_DATE_TEXT);
+    await waitFor(() => expect(dateField().value).toBe(ORIGINAL_DATE_TEXT));
 
     fireEvent.click(screen.getByRole('button', { name: 'Schedule change' }));
     await waitFor(() => expect(actions.save).toHaveBeenCalledWith(expect.objectContaining({
@@ -144,7 +144,7 @@ describe('Recurring unit schedule panel: discard prompt on effective-date change
     await waitFor(() => expect(actions.read).toHaveBeenCalledTimes(2));
     expect(actions.read).toHaveBeenLastCalledWith(expect.objectContaining({ service_period_start: '2027-01-16' }));
     await waitFor(() => expect(quantityField().value).toBe('30'));
-    expect(dateField().value).toBe(NEW_DATE_TEXT);
+    await waitFor(() => expect(dateField().value).toBe(NEW_DATE_TEXT));
     expect(dialogTitle()).toBeNull();
   });
 
@@ -156,7 +156,7 @@ describe('Recurring unit schedule panel: discard prompt on effective-date change
     expect(actions.read).toHaveBeenLastCalledWith(expect.objectContaining({ service_period_start: '2027-01-16' }));
     expect(dialogTitle()).toBeNull();
     await waitFor(() => expect(quantityField().value).toBe('30'));
-    expect(dateField().value).toBe(NEW_DATE_TEXT);
+    await waitFor(() => expect(dateField().value).toBe(NEW_DATE_TEXT));
   });
 
   it('re-picking the current day while dirty is not a change', async () => {
@@ -177,7 +177,7 @@ describe('Recurring unit schedule panel: discard prompt on effective-date change
     expect(dialogTitle()).toBeNull();
     expect(actions.read).toHaveBeenCalledTimes(1);
     expect(quantityField().value).toBe('25');
-    expect(dateField().value).toBe(ORIGINAL_DATE_TEXT);
+    await waitFor(() => expect(dateField().value).toBe(ORIGINAL_DATE_TEXT));
   });
 });
 

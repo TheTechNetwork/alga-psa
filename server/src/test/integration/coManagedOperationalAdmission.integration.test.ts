@@ -102,7 +102,7 @@ async function withTime(work: (f: any) => Promise<void>) {
   await work(f);
 }
 
-describe.sequential('T009: Co-managed admitOperational requires effective shared grant across live relationships', () => {
+describe('T009: Co-managed admitOperational requires effective shared grant across live relationships', () => {
   it('returns a miss for private unshared customer ticket and project_task with blank service_id', () =>
     withTime(async (f) => {
       const { saveTimeEntry } = await import('../../../../packages/scheduling/src/actions/timeEntryCrudActions');

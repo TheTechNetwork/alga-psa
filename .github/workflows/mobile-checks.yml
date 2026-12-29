@@ -11,12 +11,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "24"
           cache: "npm"
           cache-dependency-path: ee/mobile/package-lock.json
 
@@ -38,12 +38,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "24"
           cache: "npm"
           cache-dependency-path: ee/mobile/package-lock.json
 
@@ -62,7 +62,7 @@ jobs:
           npm run generate:ticket-editor
           mkdir -p ../../test-results/mobile
           npx vitest list --filesOnly --json=../../test-results/mobile/collected.json
-          npx vitest list --json=../../test-results/mobile/collected-tests.json
+          npx vitest list --staticParse=false --json=../../test-results/mobile/collected-tests.json
           node -e 'for (const file of ["collected.json", "collected-tests.json"]) { const entries = require("../../test-results/mobile/" + file); if (!Array.isArray(entries) || entries.length === 0) throw new Error("Empty mandatory mobile collection: " + file); }'
           npm run test -- --reporter=default --reporter=json --outputFile=../../test-results/mobile/results.json
         env:
@@ -76,7 +76,7 @@ jobs:
 
       - name: Preserve mobile collection and execution reports
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mobile-execution
           path: test-results/mobile/
@@ -89,12 +89,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "24"
           cache: "npm"
           cache-dependency-path: ee/mobile/package-lock.json
 
@@ -108,7 +108,7 @@ jobs:
           npm audit --omit=dev --json > npm-audit.json || true
 
       - name: Upload audit report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: mobile-npm-audit
           path: ee/mobile/npm-audit.json
@@ -119,12 +119,12 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: "22"
+          node-version: "24"
           cache: "npm"
           cache-dependency-path: ee/mobile/package-lock.json
 

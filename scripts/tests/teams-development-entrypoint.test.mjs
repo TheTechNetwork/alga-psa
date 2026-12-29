@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { mkdtempSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 import { APP_SECRET_FILES } from '../../e2e-tests/harness/init-worker-test-state.mjs';
 import { createTeamsSecretStore } from '../../e2e-tests/harness/start-teams-development-ci.mjs';
 const entry = fileURLToPath(new URL('../../e2e-tests/harness/start-teams-development-ci.mjs', import.meta.url));

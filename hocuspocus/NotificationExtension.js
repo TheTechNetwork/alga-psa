@@ -75,18 +75,18 @@ export class NotificationExtension {
     if (data.documentName?.startsWith('notifications:')) return this.onLegacyConnect(data)
     if (!data.documentName?.startsWith('notification-signals:')) return
     const access = validateNotificationSignalRoom(data.documentName, data.request)
-    data.connection.readOnly = true
+    data.connectionConfig.readOnly = true
     return { notificationSignals: withDeadline(access) }
   }
 
-  /** hocuspocus v2 `connected` is the first hook that has both the Connection and
+  /** Hocuspocus `connected` is the first hook that has both the Connection and
    * the context. The server closes the socket at the deadline so a socket never
    * reports connected while its signals are being dropped, and so a legacy
    * socket re-proves its session on reconnect. */
   async connected(data) {
     if (!isNotificationRoom(data.documentName)) return
     const access = data.context?.notificationSignals
-    const connection = data.connectionInstance
+    const connection = data.connection
     if (!access || !connection) return
     if (!isLive(access)) { connection.close(EXPIRED_CLOSE); return }
     const arm = () => {
@@ -144,7 +144,7 @@ export class NotificationExtension {
     // for a room the gate refused, whatever the hook order. The verdict is
     // memoised per request and room, so this costs no second session check.
     const access = await validateLegacyNotificationRoom(data.documentName, data.request)
-    if (data.connection) data.connection.readOnly = true
+    data.connectionConfig.readOnly = true
     const context = { notificationSignals: withDeadline(access) }
     const channel = this.legacyChannel(data.documentName)
     const existing = this.legacySubscriptions.get(channel)

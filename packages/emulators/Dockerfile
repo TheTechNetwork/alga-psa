@@ -1,6 +1,6 @@
 # Built via build-image.sh, which stages the compiled packages into .stage/
 # first. Do not `docker build` directly against an unstaged tree.
-FROM node:22-alpine
+FROM node:24-alpine
 
 WORKDIR /algasim
 COPY .stage/ ./

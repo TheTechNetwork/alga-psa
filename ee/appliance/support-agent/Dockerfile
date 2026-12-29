@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-FROM node:22-alpine
+FROM node:24-alpine
 RUN apk add --no-cache bash util-linux util-linux-login shadow python3 make g++
 WORKDIR /opt/alga-appliance-support
 COPY ee/appliance/support-agent/package.json ./package.json

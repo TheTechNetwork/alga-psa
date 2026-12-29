@@ -27,7 +27,7 @@ const EDITOR_ROOT_SELECTOR = [
  */
 export const EDITOR_POPUP_SELECTOR = [
   '.bn-suggestion-menu',
-  '.bn-grid-suggestion-menu',
+  '.bn-inline-emoji-picker',
   '[data-editor-popup="true"]',
 ].join(',');
 

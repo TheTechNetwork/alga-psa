@@ -121,7 +121,7 @@ describe('stripe emulator connect accounts & account links', () => {
     expect(retrieved.id).toBe(account.id);
     expect(retrieved.capabilities).toEqual(account.capabilities);
 
-    const viaHeader = await stripe.accounts.retrieve(undefined as any, { stripeAccount: account.id });
+    const viaHeader = await stripe.accounts.retrieveCurrent(undefined, { stripeAccount: account.id });
     expect(viaHeader.id).toBe(account.id);
 
     const list = await stripe.accounts.list();

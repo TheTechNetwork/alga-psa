@@ -3,7 +3,7 @@
  */
 import React from 'react';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 (globalThis as unknown as { React?: typeof React }).React = React;

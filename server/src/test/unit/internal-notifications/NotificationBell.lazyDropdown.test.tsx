@@ -27,7 +27,6 @@ it('does not load the dropdown until the bell is opened', async () => {
 
   const trigger = screen.getAllByRole('button')[0];
   fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false });
-  fireEvent.keyDown(trigger, { key: 'Enter' });
   expect(await screen.findByTestId('dropdown')).toBeTruthy();
   expect(loaded).toHaveBeenCalledTimes(1);
 });

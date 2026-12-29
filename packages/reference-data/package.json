@@ -31,13 +31,13 @@
     "@alga-psa/ui": "*",
     "@alga-psa/types": "*",
     "@alga-psa/validation": "*",
-    "date-fns": "^4.1.0",
-    "lucide-react": "^0.428.0",
+    "date-fns": "^4.4.0",
+    "lucide-react": "^1.96.0",
     "next-auth": "^5.0.0-beta.32",
-    "react-hot-toast": "^2.4.1"
+    "react-hot-toast": "^2.6.1"
   },
   "devDependencies": {
-    "tsup": "^8.0.0",
-    "typescript": "^5.4.0"
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3"
   }
 }

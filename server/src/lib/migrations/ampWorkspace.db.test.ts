@@ -528,7 +528,7 @@ describe('AMP workspace replacement', () => {
         const { rows: [{ type }] } = await db.raw(`SELECT format_type(atttypid, atttypmod) AS type FROM pg_attribute WHERE attrelid = ?::regclass AND attname = ?`, [mapping.table, column]);
         const values = /^(integer|bigint|smallint|numeric)/.test(type) ? [30, 7] : type.startsWith('uuid') ? [randomUUID(), randomUUID()] : ['in_app', 'email'];
         // What the applier binds, against the column's own type.
-        const { rows: [stored] } = await db.raw(`SELECT ?::${type} AS value`, [nativeJson(JSON.stringify(values), columns[column].type)]);
+        const { rows: [stored] } = await db.raw(`SELECT ?::${type} AS value`, [nativeJson(JSON.stringify(values), columns[column].type) as Knex.Value]);
         expect(stored.value, `${mapping.table}.${column}`).toEqual(values);
       }
     }

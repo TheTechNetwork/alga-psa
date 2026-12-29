@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 
 // A server-unit shard that hits its job timeout uploads null evidence even when
 // every file it ran is green, and that null evidence fails the

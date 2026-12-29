@@ -61,13 +61,12 @@
     "@alga-psa/storage": "*",
     "@alga-psa/tenancy": "*",
     "@alga-psa/types": "*",
-    "axios": "^1.20.0",
-    "nodemailer": "^10.0.13"
+    "axios": "^1.23.0",
+    "nodemailer": "^11.4.0"
   },
   "devDependencies": {
-    "@types/mailparser": "^3.4.6",
-    "mailparser": "^3.9.8",
-    "tsup": "^8.0.0",
-    "typescript": "^5.7.3"
+    "mailparser": "^3.15.14",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3"
   }
 }

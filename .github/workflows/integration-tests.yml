@@ -31,14 +31,14 @@ jobs:
       tier1_shards: ${{ steps.size.outcome == 'success' && steps.size.outputs.shards || '[1]' }}
       tier1_total: ${{ steps.size.outcome == 'success' && steps.size.outputs.total || '1' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 2
           sparse-checkout: scripts
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
 
       - name: Check for changes that affect DB-backed tests
         id: filter
@@ -152,7 +152,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           # Full runs execute the entire directory. Keep history for
           # Tier 1 because Vitest uses a three-dot diff against the base.
@@ -167,13 +167,13 @@ jobs:
           echo "COMMENT_SMTP_API_PORT=$SMTP_API_PORT" >> "$GITHUB_ENV"
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: 'npm'
 
       - name: Cache Nx computation cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .nx/cache
           key: nx-cache-${{ runner.os }}-${{ hashFiles('package-lock.json', 'nx.json', 'tsconfig.base.json', '**/project.json') }}
@@ -300,7 +300,7 @@ jobs:
 
       - name: Upload integration execution diagnostics
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: server-integration-shard-${{ matrix.shard }}
           path: test-results/integration/
@@ -312,7 +312,7 @@ jobs:
       # diagnostics artifact above.
       - name: Retain integration flaky-test evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: flaky-tests-integration-shard-${{ matrix.shard }}
           path: test-results/integration-flaky/
@@ -338,7 +338,7 @@ jobs:
       REAL_REDIS: '1'
       TIER1_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           # Independent Tier-1 discovery needs the same merge base as the runner.
           fetch-depth: ${{ env.INTEGRATION_FULL == 'true' && 2 || 0 }}
@@ -346,9 +346,9 @@ jobs:
           # needs the complete tree and history for independent collection.
           sparse-checkout: ${{ env.INTEGRATION_FULL == 'true' && env.FULL_VERIFIER_INPUTS || '' }}
           sparse-checkout-cone-mode: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
       - name: Check full integration inventory and manifest
         if: env.INTEGRATION_FULL == 'true'
         run: node scripts/verify-sparse-checkout.mjs integration
@@ -359,7 +359,7 @@ jobs:
           node scripts/install-api-test-dependencies.mjs
       - name: Download every integration shard
         if: always() && needs.integration-tests.result != 'skipped'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: server-integration-shard-*
           path: test-results/integration-shards
@@ -368,7 +368,7 @@ jobs:
         run: node scripts/verify-integration-shards.mjs
       - name: Preserve combined integration evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: integration-execution-gate
           path: test-results/integration-aggregate/
@@ -450,16 +450,16 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: 'npm'
 
       - name: Cache Nx computation cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .nx/cache
           key: nx-cache-${{ runner.os }}-${{ hashFiles('package-lock.json', 'nx.json', 'tsconfig.base.json', '**/project.json') }}
@@ -501,7 +501,7 @@ jobs:
 
       - name: Upload infrastructure shard evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: infrastructure-shard-${{ matrix.shard }}
           path: test-results/infrastructure/
@@ -518,7 +518,7 @@ jobs:
       # expires in a week; the weekly flaky report reads this one.
       - name: Retain infrastructure flaky-test evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: flaky-tests-infrastructure-shard-${{ matrix.shard }}
           path: test-results/infrastructure-flaky/
@@ -534,7 +534,7 @@ jobs:
 
       - name: Preserve manual collection and review metadata
         if: always() && matrix.shard == 1
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: manual-test-inventory
           path: test-results/repository-discovery/manual-vitest/
@@ -555,15 +555,15 @@ jobs:
       INFRA_MODE: ${{ (github.event_name == 'schedule' || github.event.inputs.suite == 'full' || needs.check-changes.outputs.full == 'true') && 'full' || 'tier1' }}
       INFRA_SHARD_TOTAL: ${{ (github.event_name == 'schedule' || github.event.inputs.suite == 'full' || needs.check-changes.outputs.full == 'true') && '3' || '1' }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
       - name: Download all infrastructure shards
         if: always() && needs.infrastructure-tests.result != 'skipped'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: infrastructure-shard-*
           path: test-results/infrastructure-shards
@@ -572,7 +572,7 @@ jobs:
         run: node scripts/verify-infrastructure-shards.mjs
       - name: Upload combined infrastructure evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: infrastructure-execution-evidence
           path: test-results/infrastructure/
@@ -642,16 +642,16 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: 'npm'
 
       - name: Cache Nx computation cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: .nx/cache
           key: nx-cache-${{ runner.os }}-${{ hashFiles('package-lock.json', 'nx.json', 'tsconfig.base.json', '**/project.json') }}
@@ -696,7 +696,7 @@ jobs:
 
       - name: Upload workspace database execution evidence
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: workspace-db-shard-${{ matrix.shard }}
           overwrite: true
@@ -715,17 +715,17 @@ jobs:
       DB_JOB_RESULT: ${{ needs.workspace-db-tests.result }}
       TIER1_BASE_SHA: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 2
           # Git retains the complete tracked inventory in the index.
           sparse-checkout: scripts
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
       - name: Download database execution evidence
         if: always() && needs.workspace-db-tests.result != 'skipped'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: workspace-db-shard-*
           path: test-results/workspace-db-shards
@@ -736,7 +736,7 @@ jobs:
         run: node scripts/merge-database-shards.mjs workspace-db test-results/workspace-db-input
       - name: Publish combined database evidence for inventory and shadow comparison
         if: always() && needs.workspace-db-tests.result != 'skipped'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: workspace-db-evidence
           path: test-results/workspace-db-input
@@ -748,7 +748,7 @@ jobs:
         run: node scripts/verify-workspace-db-execution.mjs
       - name: Upload database aggregate verdict
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: workspace-db-aggregate
           path: test-results/workspace-db-gate/

@@ -1,3 +1,4 @@
+import type Stripe from 'stripe';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { ACCOUNT, startPaymentsHarness, type PaymentsHarness } from './helpers/payments';
 
@@ -432,6 +433,9 @@ describe('hosted step and complete-setup-intent', () => {
   });
 });
 
+// Older API versions, like the one this app pins, take payment_method_types; the SDK types describe a newer one.
+type SetupIntentParams = Stripe.SetupIntentCreateParams & { payment_method_types: string[] };
+
 describe('through the official SDK', () => {
   it('confirms a SetupIntent for a customer seeded on the account', async () => {
     await h.seed('customer', { id: 'cus_seeded', email: 'payer@example.test', account: ACCOUNT });
@@ -439,7 +443,7 @@ describe('through the official SDK', () => {
       {
         customer: 'cus_seeded', confirm: true, payment_method_types: ['card'], payment_method: 'pm_card_visa',
         expand: ['payment_method'],
-      },
+      } as SetupIntentParams,
       { stripeAccount: ACCOUNT, idempotencyKey: 'sdk-setup' },
     );
     expect(intent).toMatchObject({ status: 'succeeded', payment_method: { object: 'payment_method' } });
@@ -448,7 +452,7 @@ describe('through the official SDK', () => {
       {
         customer: 'cus_seeded', confirm: true, payment_method_types: ['card'],
         payment_method: 'pm_card_visa_chargeDeclinedInsufficientFunds',
-      },
+      } as SetupIntentParams,
       { stripeAccount: ACCOUNT },
     )).rejects.toMatchObject({
       type: 'StripeCardError',

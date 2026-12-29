@@ -4,7 +4,7 @@ import { serverOnlyAlias } from '../../scripts/lib/vitest-server-runtime.mjs';
 
 export default defineConfig({
   // Match Next's automatic JSX runtime so components can render without importing React.
-  esbuild: { jsx: 'automatic' },
+  oxc: { jsx: { runtime: 'automatic' } },
   test: {
     environment: 'jsdom',
     include: ['src/**/*.test.{ts,tsx}'],

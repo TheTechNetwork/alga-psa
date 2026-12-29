@@ -3,7 +3,7 @@
 import { invoiceDisplayStatus } from '@alga-psa/shared/billingClients/invoiceDisplayStatus';
 import React, { useState, useEffect, useRef } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Panel, PanelGroup, PanelResizeHandle } from 'react-resizable-panels';
+import { Group, Panel, Separator, type PanelSize } from 'react-resizable-panels';
 import { Card } from '@alga-psa/ui/components/Card';
 import { Button } from '@alga-psa/ui/components/Button';
 import { BulkActionBar } from '@alga-psa/ui/components/BulkActionBar';
@@ -131,6 +131,10 @@ const FinalizedTab: React.FC<FinalizedTabProps> = ({
     setExplainBlockUsage(getActionErrorMessageKey(result) === 'msp/invoicing:errors.invoice.usedHourBlockUnfinalize');
   };
   const [tableKey, setTableKey] = useState(0);
+  const handleTablePanelResize = (size: PanelSize, _id: string | number | undefined, previous?: PanelSize) => {
+    // Panels also report window resizes; only a moved divider resets the table.
+    if (size.asPercentage !== previous?.asPercentage) setTableKey((prev) => prev + 1);
+  };
 
   // Pagination state - server-side
   const [currentPage, setCurrentPage] = useState(1);
@@ -715,8 +719,8 @@ const FinalizedTab: React.FC<FinalizedTabProps> = ({
           </div>
         </Card>
       ) : (
-        <PanelGroup direction="horizontal" className="min-h-[600px]">
-          <Panel defaultSize={60} minSize={30} onResize={() => setTableKey(prev => prev + 1)}>
+        <Group orientation="horizontal" className="min-h-[600px]">
+          <Panel defaultSize="60%" minSize="30%" onResize={handleTablePanelResize}>
             <div className="pr-2">
               <DataTable
                 id="invoices-finalized-table"
@@ -737,12 +741,12 @@ const FinalizedTab: React.FC<FinalizedTabProps> = ({
             </div>
           </Panel>
 
-          <PanelResizeHandle className="w-2 hover:bg-[rgb(var(--color-primary-50))] transition-colors relative flex items-center justify-center group">
+          <Separator className="w-2 hover:bg-[rgb(var(--color-primary-50))] transition-colors relative flex items-center justify-center group">
             <div className="absolute inset-y-0 w-1 bg-[rgb(var(--color-border-200))] group-hover:bg-[rgb(var(--color-primary-400))] transition-colors"></div>
             <GripVertical className="h-4 w-4 text-[rgb(var(--color-text-400))] group-hover:text-[rgb(var(--color-primary-600))] relative z-10" />
-          </PanelResizeHandle>
+          </Separator>
 
-          <Panel defaultSize={40} minSize={30}>
+          <Panel defaultSize="40%" minSize="30%">
             <div className="pl-2">
               <InvoicePreviewPanel
                 key={`finalized-${selectedInvoiceId}`}
@@ -771,7 +775,7 @@ const FinalizedTab: React.FC<FinalizedTabProps> = ({
               />
             </div>
           </Panel>
-        </PanelGroup>
+        </Group>
       )}
 
       <SendInvoiceEmailDialog

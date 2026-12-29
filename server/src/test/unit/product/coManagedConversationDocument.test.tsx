@@ -49,10 +49,9 @@ it('retains nested lists and tables in the actual editable schema and freezes th
 it.each(['fr', 'xx', 'yy'])('uses the editor dictionary for %s without translating authored content', async locale => {
   context.locale = locale;
   const view = render(<Document id="localized-editor" label="Message" document={[]} editable />);
-  const editor = view.container.querySelector('#localized-editor-input')!;
-  const selector = Array.from(editor.classList).find(value => value.startsWith('placeholder-selector-'))!;
-  const placeholder = Array.from(document.styleSheets).flatMap(sheet => Array.from(sheet.cssRules)).map(rule => rule.cssText).filter(rule => rule.includes(selector)).join('\n');
-  if (locale === 'fr') expect(placeholder).toContain(fr.placeholders.emptyDocument);
+  const empty = view.container.querySelector<HTMLElement>('#localized-editor-input .bn-has-placeholder')!;
+  const placeholder = empty.style.getPropertyValue('--bn-placeholder');
+  if (locale === 'fr') expect(placeholder).toContain(fr.placeholders.default);
   else expect(placeholder).toContain(locale === 'xx' ? '111' : '222');
   expect(view.container.querySelector('#localized-editor-input')).toHaveAttribute('aria-labelledby', 'localized-editor-label');
 });

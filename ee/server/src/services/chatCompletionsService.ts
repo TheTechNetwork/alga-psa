@@ -1285,7 +1285,7 @@ export class ChatCompletionsService {
   private static async tryAppendAutoToolResultsForMultipleCalls(params: {
     conversation: ChatCompletionMessage[];
     parsedContent: ParsedAssistantContent;
-    toolCalls: OpenAI.Chat.Completions.ChatCompletionMessageToolCall[];
+    toolCalls: OpenAI.Chat.Completions.ChatCompletionMessageFunctionToolCall[];
     source: ToolArgumentParseContext['source'];
     baseUrl: string;
     tenantId?: string;
@@ -1540,7 +1540,7 @@ export class ChatCompletionsService {
       let completion: OpenAI.Chat.Completions.ChatCompletion;
       let choice: OpenAI.Chat.Completions.ChatCompletion.Choice | undefined;
       let parsedContent: ParsedAssistantContent;
-      let toolCalls: OpenAI.Chat.Completions.ChatCompletionMessageToolCall[] = [];
+      let toolCalls: OpenAI.Chat.Completions.ChatCompletionMessageFunctionToolCall[] = [];
 
       try {
         ({ completion, choice, parsedContent, toolCalls } =
@@ -2847,7 +2847,7 @@ export class ChatCompletionsService {
 
   private static materializeStreamedToolCalls(
     streamedToolCalls: Map<number, StreamedToolCallState>,
-  ): OpenAI.Chat.Completions.ChatCompletionMessageToolCall[] {
+  ): OpenAI.Chat.Completions.ChatCompletionMessageFunctionToolCall[] {
     return Array.from(streamedToolCalls.entries())
       .sort(([left], [right]) => left - right)
       .flatMap(([, entry]) => {
@@ -2862,7 +2862,7 @@ export class ChatCompletionsService {
               name: entry.name,
               arguments: entry.argumentsText || '{}',
             },
-          } as OpenAI.Chat.Completions.ChatCompletionMessageToolCall,
+          } as OpenAI.Chat.Completions.ChatCompletionMessageFunctionToolCall,
         ];
       });
   }
@@ -3079,7 +3079,8 @@ export class ChatCompletionsService {
         reasoning: parsedContent.reasoning,
       });
 
-      const toolCalls = choice.message?.tool_calls ?? [];
+      // Only function tools are ever offered to the model, so every call is a function call.
+      const toolCalls = (choice.message?.tool_calls ?? []) as OpenAI.Chat.Completions.ChatCompletionMessageFunctionToolCall[];
       const hasToolCalls = toolCalls.length > 0;
       const hasContent = this.hasMeaningfulContent(parsedContent);
 

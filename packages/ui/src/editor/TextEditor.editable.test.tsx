@@ -14,7 +14,7 @@ vi.mock('@blocknote/react', async (importOriginal) => ({
     return { document: [], isEditable: true, onChange: () => () => undefined, _tiptapEditor: { view: null } };
   },
   SuggestionMenuController: () => <div data-testid="suggestion" />,
-  GridSuggestionMenuController: () => <div data-testid="grid-suggestion" />,
+  EmojiPickerController: () => <div data-testid="emoji-picker" />,
 }));
 vi.mock('@blocknote/mantine', () => ({
   BlockNoteView: (props: Record<string, unknown>) => {
@@ -49,6 +49,6 @@ describe('TextEditor editable', () => {
     expect(createOptions.last.domAttributes.editor['aria-readonly']).toBe('true');
     expect(queryByText('Attach files')).toBeNull();
     expect(queryAllByTestId('suggestion')).toHaveLength(0);
-    expect(queryAllByTestId('grid-suggestion')).toHaveLength(0);
+    expect(queryAllByTestId('emoji-picker')).toHaveLength(0);
   });
 });

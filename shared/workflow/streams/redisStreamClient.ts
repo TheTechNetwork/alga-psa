@@ -9,6 +9,10 @@ import {
   parseStreamEvent
 } from './workflowEventSchema';
 
+// This project compiles without strictNullChecks, where the client's nullable
+// reply types do not resolve to the entry itself.
+type StreamEntry = { id: string; message: Record<string, string> };
+
 /**
  * Configuration options for the Redis Stream client
  */
@@ -103,9 +107,11 @@ export class RedisStreamClient {
         logger.warn('[RedisStreamClient] No Redis password configured - this is not recommended for production');
       }
 
-      const options: RedisClientOptions = {
+      const options: RedisClientOptions<{}, {}, {}, 3, {}> = {
         url: this.config.url,
         password,
+        // Wait for a reconnect instead of rejecting after node-redis's default of five seconds.
+        commandOptions: { timeout: undefined },
         socket: {
           reconnectStrategy: (retries) => {
             if (retries > this.config.reconnectStrategy.retries) {
@@ -445,10 +451,10 @@ export class RedisStreamClient {
 
       // Convert to RedisStreamMessage format
       return messages
-        .filter(message => message !== null)
+        .filter((message): message is StreamEntry => message !== null)
         .map(message => ({
-          id: message!.id,
-          message: message!.message
+          id: message.id,
+          message: message.message
         }));
     } catch (error: any) {
       if (isNoGroupError(error)) {
@@ -514,10 +520,10 @@ export class RedisStreamClient {
 
       // Convert to RedisStreamMessage format
       return claimedMessages
-        .filter(message => message !== null)
+        .filter((message): message is StreamEntry => message !== null)
         .map(message => ({
-          id: message!.id,
-          message: message!.message
+          id: message.id,
+          message: message.message
         }));
     } catch (error) {
       logger.error(`[RedisStreamClient] Failed to claim pending messages (legacy) for execution ${executionId}:`, error);
@@ -843,7 +849,7 @@ export class RedisStreamClient {
         '-', // Start with the oldest message
         '+', // End with the newest message
         { COUNT: count }
-      );
+      ) as StreamEntry[];
       
       return messages.map(msg => ({
         id: msg.id,
@@ -875,7 +881,7 @@ export class RedisStreamClient {
         dlqStreamName,
         dlqMessageId,
         dlqMessageId
-      );
+      ) as StreamEntry[];
       
       if (!messages || messages.length === 0) {
         logger.error(`[RedisStreamClient] Message ${dlqMessageId} not found in DLQ for execution ${executionId}`);

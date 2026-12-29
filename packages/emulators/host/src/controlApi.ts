@@ -10,7 +10,9 @@ import type { EmulatorHost } from './host';
  * Route errors (sync and async) to the error middleware explicitly, so
  * behavior does not depend on Express 5's automatic rejection forwarding.
  */
-export function route(fn: (req: Request, res: Response) => void | Promise<void>): RequestHandler {
+export function route(
+  fn: (req: Request<Record<string, string>>, res: Response) => void | Promise<void>,
+): RequestHandler<Record<string, string>> {
   return (req, res, next) => {
     try {
       Promise.resolve(fn(req, res)).catch(next);

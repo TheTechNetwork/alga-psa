@@ -48,7 +48,8 @@ export class OfficialGatewayStripeClient implements GatewayStripeClient {
     if (!secretKey) {
       throw new Error('AI_GATEWAY_STRIPE_SECRET_KEY is not configured');
     }
-    this.stripe ??= new Stripe(secretKey);
+    // Pinned so an SDK upgrade does not change the shape of Stripe's responses.
+    this.stripe ??= new Stripe(secretKey, { apiVersion: '2025-10-29.clover' as never });
     return this.stripe;
   }
 

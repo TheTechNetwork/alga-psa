@@ -9,6 +9,8 @@ const workspaceModules = path.resolve(__dirname, '../../../../node_modules');
 export default defineConfig({
   root: __dirname,
   test: {
+    // This package has its own lockfile; the shared cache is cleared whenever the lockfile differs.
+    fsModuleCachePath: './node_modules/.vitest-cache',
     include: ['test/**/*.{test,spec}.?(c|m)[jt]s?(x)'],
     environment: 'jsdom',
     setupFiles: [path.resolve(__dirname, 'test/setup.ts')],

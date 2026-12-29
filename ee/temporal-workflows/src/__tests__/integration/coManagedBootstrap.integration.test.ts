@@ -148,7 +148,7 @@ const withJourney = async (work: (f: any) => Promise<void>) => work(await journe
 /** The invoice's lines, whatever shape the engine gave them. */
 const chargesOf = async (f: any, invoiceId: string) => f.sponsor.table('invoice_charges').where('invoice_id', invoiceId).orderBy('description');
 
-describe.sequential('L6a2 shared time journey', () => {
+describe('L6a2 shared time journey', () => {
   registerCoManagedInvoiceJourneyTests(() => db, withJourney);
 
   it('bills the same 15 minutes once through Ticket Quick Invoice, with no invoices.ticket_id', async () => withJourney(async f => {
@@ -177,7 +177,7 @@ describe.sequential('L6a2 shared time journey', () => {
   }));
 });
 
-describe.sequential('L6a2 capability neutrality', () => {
+describe('L6a2 capability neutrality', () => {
   /** Adds a native MSP ticket with 30 approved native minutes on the same client and contract line. */
   async function addNative(f: any) {
     const status = await f.sponsor.table('statuses').where('item_type', 'ticket').first()

@@ -3,7 +3,7 @@
  */
 import React from 'react';
 import { cleanup, configure, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ColumnDefinition } from '@alga-psa/types';
 import { dateFromString, dateToString } from '@alga-psa/ui/lib/dateInput';

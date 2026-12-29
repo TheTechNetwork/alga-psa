@@ -8,7 +8,7 @@ build = "build.rs"
 anyhow = "1"
 thiserror = "1"
 tokio = { version = "1", features = ["full"] }
-axum = { version = "0.7", features = ["macros"] }
+axum = { version = "0.8", features = ["macros"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tracing = "0.1"
@@ -17,23 +17,23 @@ wasmtime = { version = "52", features = ["component-model", "component-model-asy
 wasmtime-wasi = "52"
 wasmtime-wasi-http = "52"
 bytes = "1"
-base64 = "0.22"
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
-sha2 = "0.10"
+base64 = "0.23"
+reqwest = { version = "0.13", default-features = false, features = ["json", "query", "rustls"] }
+sha2 = "0.11"
 hex = "0.4"
 once_cell = "1"
 url = "2"
 async-trait = "0.1"
-rand = "0.8"
+rand = "0.10"
 humantime = "2"
-redis = { version = "0.25", features = ["tokio-comp", "connection-manager"] }
+redis = { version = "1", features = ["tokio-comp", "connection-manager"] }
 urlencoding = "2"
 
 # New dependencies for static asset host
-tower-http = { version = "0.5", features = ["fs", "set-header", "trace"] }
+tower-http = { version = "0.7", features = ["fs", "set-header", "trace"] }
 mime_guess = "2"
 tar = "0.4"
-zstd = "0.13"
+zstd = "0.14"
 moka = { version = "0.12", features = ["future"] }
 tokio-util = "0.7"
 

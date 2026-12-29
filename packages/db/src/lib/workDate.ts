@@ -76,7 +76,7 @@ function validZoneOrNull(value: unknown): string | null {
   const trimmed = value.trim();
   if (!trimmed) return null;
   try {
-    Temporal.TimeZone.from(trimmed);
+    Temporal.Now.zonedDateTimeISO(trimmed);
     return trimmed;
   } catch {
     return null;

@@ -15,22 +15,22 @@
   "dependencies": {
     "@alga-psa/extension-iframe-sdk": "^0.1.0",
     "@alga-psa/extension-runtime": "^0.3.0",
-    "react": "^19.2.3",
-    "react-dom": "^19.2.3"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
   },
   "optionalDependencies": {
-    "@oxc-parser/binding-linux-arm64-gnu": "0.76.0",
-    "@oxc-parser/binding-linux-arm64-musl": "0.76.0",
-    "@oxc-parser/binding-linux-x64-gnu": "0.76.0",
-    "@oxc-parser/binding-linux-x64-musl": "0.76.0"
+    "@oxc-parser/binding-linux-arm64-gnu": "0.164.0",
+    "@oxc-parser/binding-linux-arm64-musl": "0.164.0",
+    "@oxc-parser/binding-linux-x64-gnu": "0.164.0",
+    "@oxc-parser/binding-linux-x64-musl": "0.164.0"
   },
   "devDependencies": {
-    "@bytecodealliance/componentize-js": "^0.19.3",
-    "@vitest/coverage-v8": "^4.1.12",
-    "esbuild": "^0.28.1",
-    "rimraf": "^5.0.0",
-    "tsup": "^8.5.1",
-    "typescript": "^5.4.0",
-    "vitest": "^4.1.11"
+    "@bytecodealliance/componentize-js": "^0.25.1",
+    "@vitest/coverage-v8": "^5.1.2",
+    "esbuild": "^0.28.2",
+    "rimraf": "^6.1.6",
+    "tsup": "^9.0.0",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   }
 }

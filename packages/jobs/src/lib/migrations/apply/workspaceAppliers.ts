@@ -138,7 +138,7 @@ class WorkspaceApplier implements EntityApplier {
           initial_value: sequence.initial_value, last_number: sequence.last_number })
           .onConflict(['tenant', 'entity_type']).merge();
       }
-      const profile = { phone_number: payload.phone ?? null, industry: payload.industry ?? null };
+      const profile = { phone_number: (payload.phone ?? null) as string | null, industry: (payload.industry ?? null) as string | null };
       await own.table('tenants').update(context.admittedBy
         ? { phone_number: trx.raw('coalesce(?, phone_number)', [profile.phone_number]), industry: trx.raw('coalesce(?, industry)', [profile.industry]) }
         : profile);

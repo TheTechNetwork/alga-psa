@@ -221,8 +221,8 @@ if (!HTMLElement.prototype.hasPointerCapture) {
   HTMLElement.prototype.hasPointerCapture = () => false;
   HTMLElement.prototype.setPointerCapture = () => {};
   HTMLElement.prototype.releasePointerCapture = () => {};
-  HTMLElement.prototype.scrollIntoView = () => {};
 }
+HTMLElement.prototype.scrollIntoView ??= () => {};
 
 const BANNER = /You have unsaved changes\. Click "Save changes"/;
 

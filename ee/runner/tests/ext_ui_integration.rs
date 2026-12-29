@@ -100,7 +100,7 @@ async fn start_bundle_http_server(bytes: Vec<u8>) -> (Url, JoinHandle<()>) {
     let blob = Bytes::from(bytes);
     let app = Router::new()
         .route(
-            "/sha256/:hex/bundle.tar.zst",
+            "/sha256/{hex}/bundle.tar.zst",
             get({
                 let blob = blob.clone();
                 move || {
@@ -117,7 +117,7 @@ async fn start_bundle_http_server(bytes: Vec<u8>) -> (Url, JoinHandle<()>) {
             }),
         )
         .route(
-            "/tenants/:tenant/extensions/:ext/sha256/:hex/bundle.tar.zst",
+            "/tenants/{tenant}/extensions/{ext}/sha256/{hex}/bundle.tar.zst",
             get({
                 let blob = blob.clone();
                 move || {
@@ -165,7 +165,7 @@ fn make_test_state(
 
 fn router_for_state(state: ExtState) -> Router {
     Router::new()
-        .route("/ext-ui/:extensionId/:contentHash/*path", get(handle_get))
+        .route("/ext-ui/{extensionId}/{contentHash}/{*path}", get(handle_get))
         .route("/warmup", post(warmup))
         .with_state(state)
 }

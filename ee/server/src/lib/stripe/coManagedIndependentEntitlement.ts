@@ -30,7 +30,7 @@ export function paidPsaUpgradeFromStripe(candidate: HostedPsaUpgradeCandidate, c
   subscription: Stripe.Subscription, prices: HostedUpgradePrices, now = new Date()) {
   const invoice = typeof subscription.latest_invoice === 'object' ? subscription.latest_invoice : null;
   const item = subscription.items?.data?.[0];
-  const interval = item?.price.recurring?.interval;
+  const interval: string | undefined = item?.price.recurring?.interval;
   const invoiceSubscription = referenceId((invoice as any)?.subscription ?? (invoice as any)?.parent?.subscription_details?.subscription);
   const period = (subscription as Stripe.Subscription & { current_period_end?: number }).current_period_end ?? item?.current_period_end;
   const remoteEnd = typeof period === 'number' ? period * 1000 : NaN;

@@ -23,24 +23,24 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 55
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: '26.1.0'
+          node-version: '26.15.1'
       - name: Measure cold and warm production installs and local restore
         id: install
         run: bash scripts/benchmark-dependencies.sh
       - name: Preserve install measurements
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: install-measurements-${{ github.run_attempt }}
           path: ${{ runner.temp }}/dependency-times.jsonl
           if-no-files-found: error
           retention-days: 30
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
         if: ${{ !cancelled() && steps.install.outcome != 'skipped' }}
         id: builder
       - name: Measure runtime image reuse and invalidation
@@ -48,7 +48,7 @@ jobs:
         run: bash scripts/benchmark-image-layers.sh
       - name: Preserve image measurements
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: layer-measurements-${{ github.run_attempt }}
           path: ${{ runner.temp }}/layer-times.jsonl
@@ -65,12 +65,12 @@ jobs:
       NEXT_BUILD_MAX_OLD_SPACE_SIZE: '14336'
       NEXT_SERVER_ACTIONS_ENCRYPTION_KEY: OpTnSkDAbqi/eI+2i8Tg20NhJwnUrrgPdz4I4p/3N+0=
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: '26.1.0'
+          node-version: '26.15.1'
       - name: Replay production schedules
         if: inputs.runs != '' || inputs.edition == 'replay-only'
         env:
@@ -83,7 +83,7 @@ jobs:
           jq -r '.[] | "Modeled median saving \(.medianModeledPercent * 10 | round / 10)% across \(.runs) runs with \(.scenario.browserSeconds)s browser advance and verifier overlap \(.scenario.overlapDiscovery).\n"' "$RUNNER_TEMP/schedules.json" >> "$GITHUB_STEP_SUMMARY"
       - name: Retain timing replay independently
         if: inputs.runs != '' || inputs.edition == 'replay-only'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: build-schedules-${{ github.run_attempt }}
           path: ${{ runner.temp }}/schedules.json
@@ -119,7 +119,7 @@ jobs:
           echo "BUILD_NODE_OPTIONS=$NODE_OPTIONS" >> "$GITHUB_ENV"
       - name: Checkpoint the control before starting Turbopack
         if: inputs.edition != 'replay-only'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: build-control-${{ inputs.edition }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/benchmark/control.json
@@ -130,7 +130,7 @@ jobs:
         run: NODE_OPTIONS="$BUILD_NODE_OPTIONS" node scripts/benchmark-compiler.mjs candidate
       - name: Preserve measurements only
         if: always() && inputs.edition != 'replay-only'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: build-experiment-${{ inputs.edition }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/benchmark/compiler.json

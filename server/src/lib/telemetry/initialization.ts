@@ -24,13 +24,17 @@
 import { NodeSDK } from '@opentelemetry/sdk-node';
 import { getNodeAutoInstrumentations } from '@opentelemetry/auto-instrumentations-node';
 import { resourceFromAttributes } from '@opentelemetry/resources';
-import { SemanticResourceAttributes } from '@opentelemetry/semantic-conventions';
+import {
+  ATTR_SERVICE_NAME,
+  ATTR_SERVICE_NAMESPACE,
+  ATTR_SERVICE_VERSION,
+} from '@opentelemetry/semantic-conventions';
 import { OTLPTraceExporter } from '@opentelemetry/exporter-trace-otlp-grpc';
 import { OTLPMetricExporter } from '@opentelemetry/exporter-metrics-otlp-grpc';
 import { Metadata } from '@grpc/grpc-js';
 import { PeriodicExportingMetricReader } from '@opentelemetry/sdk-metrics';
 import { getAppVersion } from '../utils/version';
-import { SpanProcessor, Span, BatchSpanProcessor } from '@opentelemetry/sdk-trace-base';
+import { SpanProcessor, Span, BatchSpanProcessor } from '@opentelemetry/sdk-trace';
 import { isUsageStatsEnabled } from '../../config/telemetry';
 import logger from '../../utils/logger';
 
@@ -154,10 +158,10 @@ export async function initializeTelemetry(): Promise<void> {
 
     // Create resource with service information
     const resource = resourceFromAttributes({
-      [SemanticResourceAttributes.SERVICE_NAME]: 'alga-psa',
-      [SemanticResourceAttributes.SERVICE_VERSION]: getAppVersion(),
-      [SemanticResourceAttributes.SERVICE_NAMESPACE]: 'alga-psa',
-      [SemanticResourceAttributes.DEPLOYMENT_ENVIRONMENT]: process.env.NODE_ENV,
+      [ATTR_SERVICE_NAME]: 'alga-psa',
+      [ATTR_SERVICE_VERSION]: getAppVersion(),
+      [ATTR_SERVICE_NAMESPACE]: 'alga-psa',
+      'deployment.environment': process.env.NODE_ENV,
       'deployment.id': process.env.DEPLOYMENT_ID || 'unknown',
       'app.version': getAppVersion(),
       environment: process.env.NODE_ENV || 'development',
@@ -220,7 +224,8 @@ export async function initializeTelemetry(): Promise<void> {
     logger.info('Batch span processor config', batchSpanProcessorConfig);
 
     // Create custom batch span processor with aggressive settings
-    const batchSpanProcessor = new BatchSpanProcessor(traceExporter, {
+    const batchSpanProcessor = new BatchSpanProcessor({
+      exporter: traceExporter,
       scheduledDelayMillis: 2000,      // Export every 2 seconds
       maxExportBatchSize: 10,          // Export with just 10 spans
       exportTimeoutMillis: 10000,      // 10 second timeout
@@ -237,7 +242,7 @@ export async function initializeTelemetry(): Promise<void> {
     // Initialize SDK with custom span processor (metrics disabled for now)
     sdk = new NodeSDK({
       resource,
-      spanProcessor: batchSpanProcessor,  // Use our custom processor instead of traceExporter
+      spanProcessors: [batchSpanProcessor],  // Use our custom processor instead of traceExporter
       // metricReader: new PeriodicExportingMetricReader({
       //   exporter: metricExporter,
       //   exportIntervalMillis: 5000, // Export every 5 seconds

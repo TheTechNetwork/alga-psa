@@ -13,7 +13,7 @@
 import React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 
 const enforceServerProductRouteMock = vi.fn();
 const getServicesMock = vi.fn();

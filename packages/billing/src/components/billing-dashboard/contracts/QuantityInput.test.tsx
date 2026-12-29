@@ -4,7 +4,7 @@
 import React, { useState } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 import { QuantityInput } from './QuantityInput';
 
 // Mirrors the wizard handlers: unit rows floor and clamp at 0, allocation rows clamp at 1.

@@ -72,7 +72,7 @@ const t = ((key: string, options?: { count?: number; question?: string; version?
   if (key === 'editor.answerMapping.selection.selectedCount') return `${options?.count} selected`;
   if (key === 'editor.answerMapping.state.published') return `Published v${options?.version}`;
   return labels[key] ?? key;
-}) as TFunction;
+}) as unknown as TFunction;
 
 describe('Answer Mapping rule list', () => {
   it('selects across pages and removes the selected draft rules in one action', async () => {

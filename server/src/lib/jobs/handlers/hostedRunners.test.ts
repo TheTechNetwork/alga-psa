@@ -9,7 +9,7 @@ async function translation(locale: string, namespace: string) {
   const i18n = createInstance();
   const resource = JSON.parse(readFileSync(new URL(`../../../../public/locales/${locale}/${namespace}.json`, import.meta.url), 'utf8'));
   await i18n.init({ lng: locale, resources: { [locale]: { translation: resource } }, interpolation: { escapeValue: false } });
-  return (key: string, options?: Record<string, unknown>) => String(i18n.t(key, options));
+  return (key: string, options?: Record<string, unknown>) => String(i18n.t(key, options ?? {}));
 }
 
 const action = vi.hoisted(() => vi.fn());

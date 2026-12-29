@@ -27,14 +27,14 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 2
           sparse-checkout: scripts
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
 
       # Share the conservative policy with integration coverage. In particular,
       # runner/fixture scripts, service builds and unknown paths cannot silently
@@ -78,10 +78,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
           cache-dependency-path: e2e-tests/package-lock.json
       - name: Install standalone browser dependencies
@@ -95,7 +95,7 @@ jobs:
           E2E_EDITION=enterprise PLAYWRIGHT_JSON_OUTPUT_FILE=../test-results/browser-collection/enterprise.json npm run test:list -- --reporter=json
       - name: Retain standalone browser collection
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: browser-collection
           path: test-results/browser-collection/
@@ -130,7 +130,7 @@ jobs:
           - service: server
             edition: community
             prebuild: true
-            node: '26.1.0'
+            node: '26.15.1'
             dockerfile: Dockerfile
             image: alga-e2e-test_server_ce_local:latest
             artifact: fresh-install-server-community
@@ -138,7 +138,7 @@ jobs:
           - service: server-ee
             edition: enterprise
             prebuild: true
-            node: '26.1.0'
+            node: '26.15.1'
             dockerfile: ee/server/Dockerfile
             image: alga-e2e-test_server_ee_local:latest
             artifact: fresh-install-server-enterprise
@@ -178,7 +178,7 @@ jobs:
             image: alga-e2e-test-pgbouncer:latest
             cache: true
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # The tree hash names the source irrespective of the commit that carries
       # it: a pull request's merge commit and the squash commit that lands it
@@ -201,9 +201,9 @@ jobs:
 
       - name: Set up emulator build runtime
         if: matrix.service == 'algasim'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
           cache: npm
 
       - name: Compile candidate emulator packages and verify controls
@@ -221,11 +221,11 @@ jobs:
           node --test e2e-tests/harness/emulator-control.test.mjs
           node --test e2e-tests/harness/calendar-callback-proxy.test.mjs
 
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
 
       - name: Authenticate to the candidate image registry
         if: env.IMAGE_TRANSPORT == 'registry'
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -252,7 +252,7 @@ jobs:
       # and 184s publishing a snapshot for a 43s upstream package build.
       - name: Set up Node.js for the production build
         if: matrix.prebuild
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
           cache: npm
@@ -326,7 +326,7 @@ jobs:
         if: matrix.prebuild && steps.compile.outputs.warm == 'true'
         continue-on-error: true
         timeout-minutes: 1
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: runtime-dependencies-${{ matrix.service }}-${{ github.run_attempt }}
           path: ${{ runner.temp }}/server-compiler/warm.json
@@ -360,7 +360,7 @@ jobs:
 
       - name: Build and export ${{ matrix.service }}
         id: export_image
-        uses: docker/build-push-action@v6
+        uses: docker/build-push-action@v7
         with:
           context: ${{ matrix.context || '.' }}
           file: ${{ matrix.dockerfile }}
@@ -444,7 +444,7 @@ jobs:
         run: docker buildx imagetools create --tag "$REGISTRY_REFERENCE:tree-$TREE" "$REGISTRY_REFERENCE@$BUILD_REPORTED_DIGEST"
 
       - name: Upload image build record
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fresh-install-build-record-${{ matrix.service }}
           path: ${{ runner.temp }}/${{ matrix.service }}-build.json
@@ -453,7 +453,7 @@ jobs:
 
       - name: Upload image archive
         if: env.IMAGE_TRANSPORT == 'artifact'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.artifact || format('fresh-install-image-{0}', matrix.service) }}
           path: ${{ runner.temp }}/${{ matrix.service }}.tar.gz
@@ -472,7 +472,7 @@ jobs:
       contents: read
       actions: read
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           sparse-checkout: scripts/wait-for-candidate-images.mjs
           sparse-checkout-cone-mode: false
@@ -666,7 +666,7 @@ jobs:
 
       - name: Checkout repository
         if: needs.changes.outputs.run_tests == 'true'
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up test environment secrets and .env
         if: needs.changes.outputs.run_tests == 'true'
@@ -787,7 +787,7 @@ jobs:
 
       - name: Authenticate to the candidate image registry
         if: steps.install_docker_compose.outcome == 'success' && env.IMAGE_TRANSPORT == 'registry'
-        uses: docker/login-action@v3
+        uses: docker/login-action@v4
         with:
           registry: ghcr.io
           username: ${{ github.actor }}
@@ -795,7 +795,7 @@ jobs:
 
       - name: Download images from this run
         if: steps.install_docker_compose.outcome == 'success' && env.IMAGE_TRANSPORT == 'artifact'
-        uses: actions/download-artifact@v8.0.1
+        uses: actions/download-artifact@v8
         with:
           digest-mismatch: error
           pattern: fresh-install-image-*
@@ -804,7 +804,7 @@ jobs:
 
       - name: Download candidate image build records
         if: steps.install_docker_compose.outcome == 'success'
-        uses: actions/download-artifact@v8.0.1
+        uses: actions/download-artifact@v8
         with:
           digest-mismatch: error
           pattern: fresh-install-build-record-*
@@ -813,7 +813,7 @@ jobs:
 
       - name: Download production server for this edition
         if: steps.install_docker_compose.outcome == 'success' && env.IMAGE_TRANSPORT == 'artifact'
-        uses: actions/download-artifact@v8.0.1
+        uses: actions/download-artifact@v8
         with:
           digest-mismatch: error
           name: fresh-install-server-${{ matrix.edition }}
@@ -822,9 +822,9 @@ jobs:
       - name: Set up Node.js
         id: browser_node
         if: steps.install_docker_compose.outcome == 'success'
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
 
       - name: Install Playwright npm packages
         id: browser_packages
@@ -846,7 +846,7 @@ jobs:
       - name: Cache Playwright browsers
         if: ${{ !cancelled() && steps.playwright_version.outcome == 'success' }}
         id: playwright_cache
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.cache/ms-playwright
           key: ${{ runner.os }}-playwright-chromium-${{ steps.playwright_version.outputs.version }}
@@ -1366,7 +1366,7 @@ jobs:
       # setup, so the descriptor's presence tells the merge the shard came up.
       - name: Upload Playwright diagnostics
         if: always() && steps.shard.outputs.browser == 'true' && steps.wait_for_setup.outputs.status == 'success' && !env.ACT
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fresh-install-browser-shard-${{ matrix.edition }}-${{ matrix.lane }}
           path: |
@@ -1434,7 +1434,7 @@ jobs:
 
       - name: Upload API execution evidence
         if: ${{ always() && steps.api_database.outcome != 'skipped' && !env.ACT }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fresh-install-api-${{ matrix.edition }}
           path: test-results/api-e2e/
@@ -1540,7 +1540,7 @@ jobs:
 
       - name: Upload supported-upgrade evidence
         if: ${{ always() && matrix.edition == 'enterprise' && steps.upgrade_schema.outcome != 'skipped' && !env.ACT }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: supported-upgrade-execution
           path: test-results/supported-upgrade/
@@ -1549,7 +1549,7 @@ jobs:
 
       - name: Upload upgrade browser diagnostics
         if: ${{ always() && matrix.edition == 'enterprise' && steps.upgrade_server.outcome == 'success' && !env.ACT }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: supported-upgrade-diagnostics
           path: e2e-tests/test-results/
@@ -1657,7 +1657,7 @@ jobs:
 
       - name: Upload supported Citus upgrade evidence
         if: ${{ always() && steps.citus_upgrade_browser.outcome != 'skipped' && matrix.edition == 'enterprise' && !env.ACT }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: supported-citus-upgrade-execution
           path: test-results/supported-upgrade/
@@ -1666,7 +1666,7 @@ jobs:
 
       - name: Upload supported Citus upgrade diagnostics
         if: ${{ always() && steps.citus_upgrade_server.outcome == 'success' && !env.ACT }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: supported-citus-upgrade-diagnostics
           path: e2e-tests/test-results/
@@ -1817,7 +1817,7 @@ jobs:
 
       - name: Upload Teams development execution
         if: ${{ always() && steps.teams_development_browser.outcome != 'skipped' && matrix.edition == 'enterprise' && !env.ACT }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: teams-development-execution
           path: test-results/teams-development/
@@ -1834,7 +1834,7 @@ jobs:
 
       - name: Upload Teams development diagnostics
         if: ${{ always() && steps.teams_development_server.outcome == 'success' && !env.ACT }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: teams-development-diagnostics
           path: e2e-tests/test-results/local/
@@ -1842,7 +1842,7 @@ jobs:
 
       - name: Upload Teams development probe diagnostics
         if: ${{ always() && steps.teams_development_server.outcome != 'skipped' && !env.ACT }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: teams-development-probe
           path: ${{ runner.temp }}/teams-development-probe/
@@ -1869,7 +1869,7 @@ jobs:
 
       - name: Upload Microsoft callback execution
         if: ${{ always() && steps.microsoft_callback.outcome != 'skipped' && matrix.edition == 'enterprise' && !env.ACT }}
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: microsoft-callback-execution
           path: test-results/microsoft-callback/
@@ -1922,7 +1922,7 @@ jobs:
       - name: Upload logs as artifacts
         id: uploaded_logs
         if: always() && steps.install_docker_compose.outcome == 'success' && github.actor != 'nektos/act'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: container-logs-${{ matrix.edition }}-${{ matrix.lane }}
           path: logs/
@@ -1991,19 +1991,19 @@ jobs:
         if: needs.changes.outputs.run_tests == 'false'
         run: echo "Browser tests were not selected by the changes filter."
 
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         if: needs.changes.outputs.run_tests == 'true'
         with:
           sparse-checkout: scripts
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: needs.changes.outputs.run_tests == 'true'
         with:
-          node-version: '22'
+          node-version: '24'
 
       - name: Download this edition's browser shard evidence
         if: needs.changes.outputs.run_tests == 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: fresh-install-browser-shard-${{ matrix.edition }}-*
           path: ${{ runner.temp }}/browser-shards
@@ -2021,7 +2021,7 @@ jobs:
 
       - name: Upload merged Playwright execution evidence
         if: always() && steps.merge.outcome != 'skipped' && !env.ACT
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fresh-install-playwright-${{ matrix.edition }}
           path: ${{ runner.temp }}/browser-evidence/
@@ -2035,7 +2035,7 @@ jobs:
       # evidence artifact above.
       - name: Upload browser flaky-test evidence
         if: always() && steps.merge.outcome != 'skipped' && !env.ACT
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: flaky-tests-browser-${{ matrix.edition }}
           path: ${{ runner.temp }}/browser-evidence/e2e-tests/execution-evidence/flaky/
@@ -2065,17 +2065,17 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 2
           # Git retains the complete tracked inventory in the index.
           sparse-checkout: scripts
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
-          node-version: '22'
+          node-version: '24'
       - name: Download every browser shard's execution artifact
         if: always() && needs.changes.outputs.run_tests == 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: fresh-install-browser-shard-*
           path: test-results/fresh-install-input
@@ -2091,7 +2091,7 @@ jobs:
           exit "$status"
       - name: Download both API execution artifacts
         if: always() && needs.changes.outputs.run_tests == 'true'
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: fresh-install-api-*
           path: test-results/fresh-install-input
@@ -2103,7 +2103,7 @@ jobs:
         run: node scripts/verify-fresh-install-execution.mjs
       - name: Preserve aggregate decision
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: fresh-install-execution-gate
           path: test-results/fresh-install-gate/

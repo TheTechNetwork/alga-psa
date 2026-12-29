@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import yaml from 'js-yaml';
+import * as yaml from 'js-yaml';
 
 // One runtime image definition per edition: Dockerfile (community) and
 // ee/server/Dockerfile (enterprise). Everything that runs the application in a
@@ -11,7 +11,8 @@ import yaml from 'js-yaml';
 // creeping back in.
 const read = file => readFileSync(file, 'utf8');
 // The compose files use Compose's `!reset` tag, which js-yaml does not know.
-const composeSchema = yaml.DEFAULT_SCHEMA.extend(['sequence', 'mapping', 'scalar'].map(kind => new yaml.Type('!reset', { kind, construct: data => data })));
+const composeSchema = yaml.CORE_SCHEMA.withTags(
+  { ...yaml.strTag, tagName: '!reset' }, { ...yaml.seqTag, tagName: '!reset' }, { ...yaml.mapTag, tagName: '!reset' }, yaml.mergeTag);
 const stages = text => [...text.matchAll(/^FROM\s+(\S+)(?:\s+AS\s+(\S+))?/gm)].map(([, image, name]) => ({ image, name }));
 
 test('the browser lane tests the production Dockerfiles, compiled on the runner', () => {

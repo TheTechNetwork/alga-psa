@@ -499,7 +499,7 @@ async fn ui_proxy_forwards_request() -> anyhow::Result<()> {
 
     let (shutdown_tx, shutdown_rx) = oneshot::channel::<()>();
     let router = Router::new()
-        .route("/api/ui-proxy/:extension/*route", post(proxy_handler))
+        .route("/api/ui-proxy/{extension}/{*route}", post(proxy_handler))
         .with_state(state.clone());
 
     let server = tokio::spawn(async move {
@@ -629,7 +629,7 @@ async fn ui_proxy_route_not_found_without_backend() -> anyhow::Result<()> {
     let (shutdown_tx, shutdown_rx) = oneshot::channel::<()>();
 
     let router = Router::new().route(
-        "/api/ui-proxy/:extension/*route",
+        "/api/ui-proxy/{extension}/{*route}",
         post(|| async { StatusCode::NOT_FOUND }),
     );
 

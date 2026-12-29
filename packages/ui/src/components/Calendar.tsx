@@ -23,6 +23,9 @@ interface CalendarProps extends Omit<React.ComponentProps<typeof DayPicker>, 'mo
   mode?: 'single';
   selected?: Date;
   onSelect?: (date: Date | undefined) => void;
+  /** Earliest and latest day: they limit the month picker and the Today button. */
+  fromDate?: Date;
+  toDate?: Date;
   /** Callback when clear button is clicked. If provided, shows a Clear button. */
   onClear?: () => void;
 }
@@ -156,6 +159,8 @@ function Calendar({
   onClear,
   mode = 'single',
   month,
+  fromDate,
+  toDate,
   ...props
 }: CalendarProps) {
   const t = usePickerText();
@@ -175,25 +180,25 @@ function Calendar({
   const today = React.useMemo(() => normalizeDate(new Date()), []);
   const minMonth = React.useMemo(
     () =>
-      props.fromDate
-        ? new Date(props.fromDate.getFullYear(), props.fromDate.getMonth(), 1)
+      fromDate
+        ? new Date(fromDate.getFullYear(), fromDate.getMonth(), 1)
         : new Date(today.getFullYear() - 10, 0, 1),
-    [props.fromDate, today]
+    [fromDate, today]
   );
   const maxMonth = React.useMemo(
     () =>
-      props.toDate
-        ? new Date(props.toDate.getFullYear(), props.toDate.getMonth(), 1)
+      toDate
+        ? new Date(toDate.getFullYear(), toDate.getMonth(), 1)
         : new Date(today.getFullYear() + 10, 11, 1),
-    [props.toDate, today]
+    [toDate, today]
   );
   const normalizedFromDate = React.useMemo(
-    () => (props.fromDate ? normalizeDate(props.fromDate) : undefined),
-    [props.fromDate]
+    () => (fromDate ? normalizeDate(fromDate) : undefined),
+    [fromDate]
   );
   const normalizedToDate = React.useMemo(
-    () => (props.toDate ? normalizeDate(props.toDate) : undefined),
-    [props.toDate]
+    () => (toDate ? normalizeDate(toDate) : undefined),
+    [toDate]
   );
   const isTodaySelectable = React.useMemo(() => {
     if (normalizedFromDate && isDateBefore(today, normalizedFromDate)) {

@@ -48,10 +48,10 @@ export default function ResponseAnalyticsChart({ data }: ResponseAnalyticsChartP
                 borderRadius: '0.5rem',
                 color: 'rgb(var(--color-text-900))',
               }}
-              formatter={(value: number, name: string) => {
+              formatter={(value, name) => {
                 if (name === 'averageRating') {
                   return [
-                    `${value.toFixed(1)} ★`,
+                    `${Number(value).toFixed(1)} ★`,
                     t('analytics.chart.tooltip.averageRating', {
                       defaultValue: 'Average rating',
                     }),
@@ -59,7 +59,7 @@ export default function ResponseAnalyticsChart({ data }: ResponseAnalyticsChartP
                 }
                 if (name === 'responseRate') {
                   return [
-                    `${value.toFixed(1)}%`,
+                    `${Number(value).toFixed(1)}%`,
                     t('analytics.chart.tooltip.responseRate', {
                       defaultValue: 'Response rate',
                     }),

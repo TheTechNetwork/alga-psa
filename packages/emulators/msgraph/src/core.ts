@@ -1477,8 +1477,8 @@ export class MsGraphCore implements EmulatorCore {
     }
     const eventTime = (value: unknown) => {
       const date = value as { dateTime?: string; timeZone?: string } | null;
-      let zone: Temporal.TimeZone;
-      try { zone = Temporal.TimeZone.from(date?.timeZone || 'UTC') as Temporal.TimeZone; }
+      let zone: string;
+      try { zone = Temporal.Now.zonedDateTimeISO(date?.timeZone || 'UTC').timeZoneId; }
       catch {
         throw new GraphApiError(400, { error: { code: 'Request_UnsupportedQuery', message: 'Calendar delta requires a supported IANA timezone or UTC' } });
       }

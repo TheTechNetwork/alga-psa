@@ -159,8 +159,8 @@
     "@alga-psa/user-composition": "*",
     "@alga-psa/validation": "*",
     "@alga-psa/workflow-streams": "*",
-    "dompurify": ">=3.4.17",
-    "jsdom": "^25.0.1",
+    "dompurify": "^3.5.2",
+    "jsdom": "^31.3.0",
     "zod": "^4.6.7"
   },
   "peerDependencies": {
@@ -168,7 +168,7 @@
     "react-dom": "^18.0.0 || ^19.0.0"
   },
   "devDependencies": {
-    "typescript": "^5.3.0",
-    "tsup": "^8.0.0"
+    "typescript": "^6.0.3",
+    "tsup": "^9.0.0"
   }
 }

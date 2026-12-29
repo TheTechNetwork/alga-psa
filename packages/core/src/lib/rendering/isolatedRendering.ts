@@ -220,6 +220,26 @@ function serializeInlineDeclarations(nodes: Array<{ toString(): string }> | unde
   return nodes?.map((node) => node.toString()).join('; ') ?? '';
 }
 
+/** CSS image-set() accepts bare URL strings as well as url() functions. */
+function isRemoteImageSetString(node: CssValueNode): boolean {
+  const functionName = decodeCssEscapes(node.value).toLowerCase();
+  if (functionName !== 'image-set' && functionName !== '-webkit-image-set') return false;
+  return (node.nodes ?? []).some((part) => part.type === 'string' && !cssResourceIsAllowed(part.value));
+}
+
+/**
+ * jsdom rewrites the bare strings of image-set() to url(), after which they look
+ * like ordinary images to embed. Drop them before it parses the styles.
+ */
+function hasRemoteImageSetString(value: string): boolean {
+  if (!/image/i.test(decodeCssEscapes(value))) return false;
+  let found = false;
+  valueParser(value.replace(/\/\*[\s\S]*?\*\//g, '')).walk((node: CssValueNode) => {
+    if (node.type === 'function' && isRemoteImageSetString(node)) found = true;
+  });
+  return found;
+}
+
 function hasUnsupportedCssResource(value: string): boolean {
   // Comments are removed before tokenization because CSS comments may split an identifier.
   const parsed = valueParser(value.replace(/\/\*[\s\S]*?\*\//g, ''));
@@ -234,12 +254,7 @@ function hasUnsupportedCssResource(value: string): boolean {
       return;
     }
 
-    // CSS image-set() accepts URL strings as well as url() functions.
-    if (functionName === 'image-set' || functionName === '-webkit-image-set') {
-      for (const part of node.nodes ?? []) {
-        if (part.type === 'string' && !cssResourceIsAllowed(part.value)) unsupported = true;
-      }
-    }
+    if (isRemoteImageSetString(node)) unsupported = true;
   });
 
   return unsupported;
@@ -262,24 +277,29 @@ function sanitizeStylesheet(css: string): string {
   }
 }
 
-function removeCssImports(css: string): string {
+function removeResourcesNeverEmbedded(root: postcss.Root): void {
+  root.walkAtRules((rule) => {
+    if (isCssImportRule(rule)) rule.remove();
+  });
+  root.walkDecls((declaration) => {
+    if (hasRemoteImageSetString(declaration.value)) declaration.remove();
+  });
+}
+
+function prepareStylesheetForInlining(css: string): string {
   try {
     const root = postcss.parse(css);
-    root.walkAtRules((rule) => {
-      if (isCssImportRule(rule)) rule.remove();
-    });
+    removeResourcesNeverEmbedded(root);
     return root.toString();
   } catch {
     return '';
   }
 }
 
-function removeInlineCssImports(style: string): string {
+function prepareInlineStyleForInlining(style: string): string {
   try {
     const root = postcss.parse(`.__render_policy__ { ${style} }`);
-    root.walkAtRules((rule) => {
-      if (isCssImportRule(rule)) rule.remove();
-    });
+    removeResourcesNeverEmbedded(root);
     const rule = root.first;
     return rule?.type === 'rule' ? serializeInlineDeclarations(rule.nodes) : '';
   } catch {
@@ -364,10 +384,10 @@ export async function prepareHtmlForIsolatedRendering(
 ): Promise<string> {
   const beforeInlining = new JSDOM(html);
   beforeInlining.window.document.querySelectorAll('style').forEach((element) => {
-    element.textContent = removeCssImports(element.textContent ?? '');
+    element.textContent = prepareStylesheetForInlining(element.textContent ?? '');
   });
   beforeInlining.window.document.querySelectorAll('[style]').forEach((element) => {
-    element.setAttribute('style', removeInlineCssImports(element.getAttribute('style') ?? ''));
+    element.setAttribute('style', prepareInlineStyleForInlining(element.getAttribute('style') ?? ''));
   });
   const withInlineAssets = await resolveRemoteAssets(beforeInlining.window.document.documentElement.outerHTML, opts);
   return applyRenderingResourcePolicy(withInlineAssets, opts);

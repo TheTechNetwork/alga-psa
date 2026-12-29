@@ -6,7 +6,7 @@ import path from 'node:path';
 import { createInstance } from 'i18next';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import '@testing-library/jest-dom';
+import '@testing-library/jest-dom/vitest';
 
 const mocks = vi.hoisted(() => ({
   fetchInvoicesPaginated: vi.fn(),
@@ -51,8 +51,8 @@ vi.mock('@alga-psa/ui/components/DropdownMenu', () => ({
 }));
 vi.mock('react-resizable-panels', () => ({
   Panel: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
-  PanelGroup: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
-  PanelResizeHandle: () => null,
+  Group: ({ children }: React.PropsWithChildren) => <div>{children}</div>,
+  Separator: () => null,
 }));
 vi.mock('lucide-react', async (importOriginal) => {
   const actual = await importOriginal<typeof import('lucide-react')>();

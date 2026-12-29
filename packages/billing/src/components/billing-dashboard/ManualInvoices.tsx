@@ -39,7 +39,7 @@ import { useClientBillingProfiles } from '@alga-psa/ui/hooks/useClientBillingPro
 import { InvoiceTermPicker } from './invoicing/InvoiceTermPicker';
 import { getClientBillingProfilesForBilling } from '@alga-psa/billing/actions/billingProfileActions';
 import type { IClient } from '@alga-psa/types';
-import { ErrorBoundary } from 'react-error-boundary';
+import { ErrorBoundary, type FallbackProps } from 'react-error-boundary';
 import type { IService } from '@alga-psa/types';
 import { InvoiceViewModel, DiscountType, IInvoiceCharge, type ManualLineMetadata } from '@alga-psa/types';
 import { hasOverlappingContractChangeAdjustment, resolveSourceDerivedPartialPeriod } from '../../lib/billing/compute/contractInvoiceAdjustments';
@@ -288,7 +288,7 @@ const AutomatedItemsTable: React.FC<{
   );
 };
 
-function ErrorFallback({ error, resetErrorBoundary }: { error: Error; resetErrorBoundary: () => void }) {
+function ErrorFallback({ error, resetErrorBoundary }: FallbackProps) {
   const { t } = useTranslation('msp/invoicing');
 
   return (
@@ -297,7 +297,7 @@ function ErrorFallback({ error, resetErrorBoundary }: { error: Error; resetError
         <h2 className="text-lg font-semibold">
           {t('manualInvoices.errorFallback.title', { defaultValue: 'Something went wrong' })}:
         </h2>
-        <pre className="mt-2 text-sm">{error.message}</pre>
+        <pre className="mt-2 text-sm">{error instanceof Error ? error.message : String(error)}</pre>
         <Button
           id='try-again-button'
           onClick={resetErrorBoundary}

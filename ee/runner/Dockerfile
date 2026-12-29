@@ -1,4 +1,4 @@
-FROM rust:1.99-trixie as builder
+FROM rust:1.100-trixie as builder
 WORKDIR /app
 COPY . .
 RUN cargo build --release
