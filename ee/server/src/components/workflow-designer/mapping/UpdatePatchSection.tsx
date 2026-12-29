@@ -351,7 +351,7 @@ export const UpdatePatchSection: React.FC<UpdatePatchSharedProps & {
                 target: targetPhrase,
               })}
             </p>
-            <div className="grid grid-cols-[240px,1fr] gap-4">
+            <div className="grid grid-cols-[240px_1fr] gap-4">
               {/* Left: grouped field catalog */}
               <div
                 className="max-h-[420px] space-y-3 overflow-y-auto rounded-md border border-gray-200 bg-gray-50 p-2"

@@ -75,7 +75,7 @@ test('Teams development compose supplies CSS configuration that generates dialog
     const app = path.join(temporary, 'app');
     mkdirSync(path.join(app, 'server'), { recursive: true });
     symlinkSync(path.join(root, 'node_modules'), path.join(app, 'node_modules'));
-    for (const target of ['/app/packages', '/app/ee', '/app/server/postcss.config.mjs', '/app/server/tailwind.config.ts']) {
+    for (const target of ['/app/packages', '/app/ee', '/app/server/src', '/app/server/postcss.config.mjs', '/app/server/tailwind.config.ts']) {
       // Lay the checkout's files out as the container sees them: configuration
       // copied so its discovery behaves like the mount, source trees linked so
       // Tailwind's content scan reaches them.
@@ -85,11 +85,13 @@ test('Teams development compose supplies CSS configuration that generates dialog
       else symlinkSync(source, destination);
     }
     writeFileSync(path.join(app, 'server/compile.mjs'), `
+      import { readFileSync } from 'node:fs';
       import postcss from 'postcss';
       import config from './postcss.config.mjs';
       const plugins = await Promise.all(Object.entries(config.plugins).map(async ([name, options]) =>
         (await import(name)).default(options)));
-      const result = await postcss(plugins).process('@tailwind utilities;', { from: 'src/app/globals.css' });
+      const from = 'src/app/globals.css';
+      const result = await postcss(plugins).process(readFileSync(from, 'utf8'), { from });
       process.stdout.write(result.css);
     `);
     const compiled = spawnSync(process.execPath, ['compile.mjs'], {
@@ -99,7 +101,7 @@ test('Teams development compose supplies CSS configuration that generates dialog
     // These utilities position the dialog and make its contents reachable in
     // the viewport. An HTTP 200 stylesheet containing raw directives is insufficient.
     for (const rule of [/\.fixed\s*\{\s*position: fixed/, /\.flex\s*\{\s*display: flex/,
-      /\.overflow-y-auto\s*\{\s*overflow-y: auto/, /\.max-w-3xl\s*\{\s*max-width: 48rem/]) {
+      /\.overflow-y-auto\s*\{\s*overflow-y: auto/, /\.max-w-3xl\s*\{\s*max-width: var\(--container-3xl\)/, /--container-3xl: 48rem/]) {
       assert.match(compiled.stdout, rule);
     }
     assert.doesNotMatch(compiled.stdout, /@tailwind/);

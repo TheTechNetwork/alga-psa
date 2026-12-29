@@ -43,7 +43,7 @@ const Alert: React.FC<AlertProps> = ({ type, title, message, isOpen, onClose }) 
             <div className={`p-4 ${bgColor} relative`}>
               <button
                 onClick={onClose}
-                className={`absolute top-2 right-2 ${fgColor} hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-current focus:ring-opacity-50 rounded-full`}
+                className={`absolute top-2 right-2 ${fgColor} hover:opacity-80 focus:outline-none focus:ring-2 focus:ring-current rounded-full`}
                 aria-label={t('common.close', 'Close')}
               >
                 <X className="h-6 w-6" />

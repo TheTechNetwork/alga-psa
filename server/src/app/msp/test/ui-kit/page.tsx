@@ -1510,7 +1510,7 @@ export default function ComponentShowcasePage() {
             <div className="rounded-md border border-[rgb(var(--color-border-200))] p-3">
               <div className="text-xs font-semibold text-[rgb(var(--color-text-900))]">Hairline &mdash; correct</div>
               <div className="mt-2 rounded border border-[rgb(var(--color-border-200))] p-2 text-xs text-[rgb(var(--color-text-700))]">
-                border-[--color-border-200]
+                border-[rgb(var(--color-border-200))]
               </div>
             </div>
             <div className="rounded-md border border-[rgb(var(--color-border-200))] p-3">

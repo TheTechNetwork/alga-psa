@@ -5,10 +5,9 @@
  *   mantineStyles.css  → Mantine component CSS (@mantine/core/styles/*)
  *   blocknoteStyles.css → @import("@blocknote/react/style.css") + .bn-mantine theming
  *
- * postcss-import cannot resolve `@blocknote/react/style.css` because it does
- * not follow Node.js package "exports" maps. The file lives at
- * `@blocknote/react/dist/style.css` but the package.json exports entry
- * `./style.css` -> `./dist/style.css` is invisible to postcss-import.
+ * `@blocknote/react/style.css` exists only in that package's "exports" map
+ * (`./style.css` -> `./dist/style.css`), which not every CSS import resolver we
+ * run through follows.
  *
  * Workaround:
  * 1. Import pre-built @blocknote/react CSS via filesystem path (no @import chains)

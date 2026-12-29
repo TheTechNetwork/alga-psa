@@ -28,7 +28,7 @@ const EditableField = ({ label, value, options, onValueChange }: EditableFieldPr
 
   const customStyles: StyleProps = {
     trigger: "inline-flex items-center justify-between rounded px-3 py-2 text-sm font-medium bg-white border border-gray-300 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-primary-500",
-    content: "bg-white rounded-md shadow-lg ring-1 ring-black ring-opacity-5 overflow-auto",
+    content: "bg-white rounded-md shadow-lg ring-1 ring-black/5 overflow-auto",
     item: "text-gray-900 cursor-default select-none relative py-2 pl-3 pr-9 hover:bg-primary-100",
     itemIndicator: "absolute inset-y-0 right-0 flex items-center pr-4 text-primary-600",
   };

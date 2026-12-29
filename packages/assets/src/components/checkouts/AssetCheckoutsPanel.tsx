@@ -101,19 +101,19 @@ export function AssetCheckoutsPanel({ assetId, checkoutsOverride, viewerOverride
           <Table id="asset-checkouts-table" className="text-xs">
             <TableHeader>
               <TableRow className="border-b border-[rgb(var(--color-border-200))]">
-                <TableHead className="h-8 px-2 text-xs font-medium text-[rgb(var(--color-text-500))]">
+                <TableHead className="!h-8 px-2 text-xs font-medium text-[rgb(var(--color-text-500))]">
                   {t('assetCheckouts.panel.columns.holder', { defaultValue: 'Holder' })}
                 </TableHead>
-                <TableHead className="h-8 px-2 text-xs font-medium text-[rgb(var(--color-text-500))]">
+                <TableHead className="!h-8 px-2 text-xs font-medium text-[rgb(var(--color-text-500))]">
                   {t('assetCheckouts.panel.columns.checkedOut', { defaultValue: 'Checked out' })}
                 </TableHead>
-                <TableHead className="h-8 px-2 text-xs font-medium text-[rgb(var(--color-text-500))]">
+                <TableHead className="!h-8 px-2 text-xs font-medium text-[rgb(var(--color-text-500))]">
                   {t('assetCheckouts.panel.columns.due', { defaultValue: 'Expected check-in' })}
                 </TableHead>
-                <TableHead className="h-8 px-2 text-xs font-medium text-[rgb(var(--color-text-500))]">
+                <TableHead className="!h-8 px-2 text-xs font-medium text-[rgb(var(--color-text-500))]">
                   {t('assetCheckouts.panel.columns.checkedIn', { defaultValue: 'Checked in' })}
                 </TableHead>
-                <TableHead className="h-8 px-2 text-xs font-medium text-[rgb(var(--color-text-500))]">
+                <TableHead className="!h-8 px-2 text-xs font-medium text-[rgb(var(--color-text-500))]">
                   {t('assetCheckouts.panel.columns.details', { defaultValue: 'Details' })}
                 </TableHead>
               </TableRow>

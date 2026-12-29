@@ -55,7 +55,11 @@ describe('size variables', () => {
 
   it('exposes every name to Tailwind', () => {
     const extend = tailwindConfig.theme!.extend as Record<string, Record<string, string>>;
-    expect(extend.spacing).toMatchObject(UI_SPACING);
+    // `block` in `spacing` would make `inline-block` a width, see tailwind.config.ts.
+    const { block, ...spacing } = UI_SPACING;
+    expect(extend.spacing).toMatchObject(spacing);
+    expect(extend.spacing).not.toHaveProperty('block');
+    for (const key of ['gap', 'margin', 'space']) expect(extend[key]).toMatchObject({ block });
     expect(extend.padding).toMatchObject(UI_PADDINGS);
     for (const key of ['height', 'minHeight', 'width', 'minWidth']) expect(extend[key]).toMatchObject(UI_HEIGHTS);
     expect(extend.width).toMatchObject(UI_WIDTHS);

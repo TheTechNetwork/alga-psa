@@ -521,7 +521,7 @@ export function TicketList() {
               </DropdownMenu.Trigger>
 
               <DropdownMenu.Content
-                className="w-48 rounded-md bg-white shadow-lg ring-1 ring-black ring-opacity-5 focus:outline-none z-50"
+                className="w-48 rounded-md bg-white shadow-lg ring-1 ring-black/5 focus:outline-none z-50"
               >
                 {(record.board_id ? (boardStatusOptions[record.board_id] ?? []) : [])
                   .map((status) => (
